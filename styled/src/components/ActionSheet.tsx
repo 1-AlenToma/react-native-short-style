@@ -17,27 +17,26 @@ import { ActionSheetProps, Size } from "../Typse";
 import { Blur } from "./Blur";
 import { Portal } from "./Portal";
 export const ActionSheet = (props: ActionSheetProps) => {
-    globalData.hook("containerSize")
+    globalData.useHook("containerSize")
     let position = props.position ?? "Bottom";
     const isVertical = ["Top", "Bottom"].includes(position);
     const state = StateBuilder(() => ({
         id: newId(),
         size: undefined as Size | undefined,
         isVisible: false,
+        show: false,
         refItem: {
             startValue: 0,
-            panResponse: undefined,
             isTouched: false,
             interpolate: [],
-            show: false
         }
     })).ignore("refItem").build();
 
-    const { locMem } = useLocalMemo();
+    const { locMem, locMemo } = useLocalMemo();
     let getHeight = () => {
         let h: any = props.size ?? "50%";
         if (props.size == "content") {
-            h = (isVertical ? state.size?.height : state.size.width) ?? 1;
+            h = (isVertical ? state.size?.height : state.size?.width) ?? "5%";
         }
 
 
@@ -49,7 +48,7 @@ export const ActionSheet = (props: ActionSheetProps) => {
     }
 
     const timer = useTimer(100);
-    const { animateY, animateX, animate, animating, currentValue } = useAnimate({
+    const { animateYAsync, animateXAsync, animate } = useAnimate({
         y: 0,
         x: 0,
         speed: props.speed,
@@ -98,24 +97,31 @@ export const ActionSheet = (props: ActionSheetProps) => {
     }
 
     let toggle = async (show: boolean) => {
-        //  if (animating.isAnimating)
-        //    return;
-        //if (!state.isVisible && show) {
-        //    state.isVisible = props.isVisible;
-        //}
         setSize();
-        const fn = !isVertical ? animateX : animateY;
-        blurAnimation.animateX(show ? 1 : 0, undefined, 20)
+
+        if (show && !state.isVisible) {
+            state.isVisible = show;
+        }
+
+        if (props.lazyLoading && !show && state.show) {
+            state.show = show;
+        }
+
+        const fn = !isVertical ? animateXAsync : animateYAsync;
+        blurAnimation.animateXAsync(show ? 1 : 0, undefined, 20)
         fn(
             firstValue(show),
             () => {
+                state.batch(() => {
+                    if (!show && props.isVisible)
+                        props.onHide();
+                    if (show != state.isVisible) {
+                        state.isVisible = show;
+                    }
 
-                state.refItem.panResponse = undefined;
-                state.refItem.show = show;
-                if (!show && props.isVisible) {
-                    props.onHide?.();
-                } else if (state.isVisible != props.isVisible && !show)
-                    state.isVisible = props.isVisible;
+                    if (props.lazyLoading)
+                        state.show = show;
+                });
             }
         );
     };
@@ -124,17 +130,15 @@ export const ActionSheet = (props: ActionSheetProps) => {
         timer(() => {
             setSize();
 
-            if (state.isVisible) {
-                state.refItem.panResponse = undefined;
+            if (state.isVisible || props.isVisible) {
                 //animate.flattenOffset();
-                toggle(true)
+                toggle(props.isVisible)
             }
         })
     }
 
     React.useEffect(() => {
         animate.flattenOffset();
-        state.refItem.panResponse = undefined;
         screenSizeUpdated();
     }, [position]);
 
@@ -146,15 +150,10 @@ export const ActionSheet = (props: ActionSheetProps) => {
         screenSizeUpdated();
     }, "size")
 
-
-    React.useEffect(() => {
-        state.isVisible = props.isVisible;
-    }, [props.isVisible]);
-
     // Run the animation whenever the internal visibility actually shifts
     React.useEffect(() => {
-        toggle(state.isVisible);
-    }, [state.isVisible]);
+        toggle(props.isVisible);
+    }, [props.isVisible]);
 
 
     const handleStyle: any = {};
@@ -188,70 +187,69 @@ export const ActionSheet = (props: ActionSheetProps) => {
             onPress={locMem(() => {
                 toggle(false);
                 // state.isVisible = false;
-            })}
+            }, toggle)}
             css={!isVertical ? "_actionSheet_horizontal_handle_Button" : "_actionSheet_vertical_handle_Button"}>
         </TouchableOpacity>
     </Handle>)
 
-    if (!state.refItem.panResponse) {
-        state.refItem.panResponse =
-            PanResponder.create({
-                onMoveShouldSetPanResponder: (
-                    evt,
-                    gestureState
-                ) => {
-                    const { dx, dy } = gestureState;
-                    return (
-                        (state.refItem.isTouched) &&
-                        (dx > 2 ||
-                            dx < -2 ||
-                            dy > 2 ||
-                            dy < -2)
-                    );
-                },
-                onPanResponderGrant: (
-                    e,
-                    gestureState
-                ) => {
-                    if (!isVertical)
-                        state.refItem.startValue = gestureState.dx;
-                    else
-                        state.refItem.startValue = gestureState.dy;
-                    animate.setValue({
-                        x: isVertical ? 0 : firstValue(),
-                        y: isVertical ? firstValue() : 0
-                    });
-                    animate.extractOffset();
-                    return true;
-                },
-                onPanResponderMove: (e, gestureState) => {
-                    if (!isVertical) {
-                        if (position == "Left")
-                            animate.x.setValue(gestureState.dx);
-                        else animate.x.setValue(-gestureState.dx)
-                    }
-                    else
-                        animate.y.setValue(-gestureState.dy);
-                },
-                onPanResponderRelease: (
-                    evt,
-                    gestureState
-                ) => {
 
-                    let old = firstValue();
-                    let newValue = !isVertical ? gestureState.dx : gestureState.dy;
-                    let diff = newValue - state.refItem.startValue;
-                    if (Math.abs(diff) > getHeight() / 3) {
-                        animate.flattenOffset();
-                        toggle(false);
-                    } else {
-                        //   animate.flattenOffset();
-                        animateY(old); // reset to start value
-                    }
-                    return false;
+    const panResponse =
+        PanResponder.create({
+            onMoveShouldSetPanResponder: (
+                evt,
+                gestureState
+            ) => {
+                const { dx, dy } = gestureState;
+                return (
+                    (state.refItem.isTouched) &&
+                    (dx > 2 ||
+                        dx < -2 ||
+                        dy > 2 ||
+                        dy < -2)
+                );
+            },
+            onPanResponderGrant: (
+                e,
+                gestureState
+            ) => {
+                if (!isVertical)
+                    state.refItem.startValue = gestureState.dx;
+                else
+                    state.refItem.startValue = gestureState.dy;
+                animate.setValue({
+                    x: isVertical ? 0 : firstValue(),
+                    y: isVertical ? firstValue() : 0
+                });
+                animate.extractOffset();
+                return true;
+            },
+            onPanResponderMove: (e, gestureState) => {
+                if (!isVertical) {
+                    if (position == "Left")
+                        animate.x.setValue(gestureState.dx);
+                    else animate.x.setValue(-gestureState.dx)
                 }
-            });
-    }
+                else
+                    animate.y.setValue(-gestureState.dy);
+            },
+            onPanResponderRelease: (
+                evt,
+                gestureState
+            ) => {
+
+                let old = firstValue();
+                let newValue = !isVertical ? gestureState.dx : gestureState.dy;
+                let diff = newValue - state.refItem.startValue;
+                if (Math.abs(diff) > getHeight() / 3) {
+                    animate.flattenOffset();
+                    toggle(false);
+                } else {
+                    //   animate.flattenOffset();
+                    animateYAsync(old); // reset to start value
+                }
+                return false;
+            }
+        });
     let inputRange = [...state.refItem.interpolate].sort((a, b) => a - b);
     let transform: any = {};
     if (isVertical) {
@@ -270,18 +268,18 @@ export const ActionSheet = (props: ActionSheetProps) => {
     let zIndex = globalData.portals.elems.has(state.id) ? globalData.portals.keys.indexOf(state.id) : globalData.portals.totalItems;
 
     return (
-        <Portal visible={state.isVisible}>
+        <Portal id={state.id} visible={state.isVisible}>
             <View inspectDisplayName="ActionSheetContainer" css={`co-transparent _topPostion ActionSheetContainer zi-${zIndex + 300}`}>
-                <Blur style={locMem({
+                <Blur style={locMemo(() => ({
                     opacity: blurAnimation.animate.x.interpolate({
                         inputRange: [0, 1],
                         outputRange: [0, .5]
                     })
-                }, blurAnimation.animate.x)} onPress={locMem(() => {
+                }), blurAnimation.animate.x)} onPress={locMem(() => {
                     if (!props.disableBlurClick)
                         toggle(false);
                     // state.isVisible= false;
-                }, props.disableBlurClick)} css="zi:1" />
+                }, props.disableBlurClick, toggle)} css="zi:1" />
                 <AnimatedView
                     inspectDisplayName="ActionSheet"
                     onTouchEnd={locMem((event) => {
@@ -294,7 +292,7 @@ export const ActionSheet = (props: ActionSheetProps) => {
                             height: isVertical ? getHeight() : "100%",
                             transform: [transform]
                         },
-                    ]}  {...state.refItem.panResponse.panHandlers}>
+                    ]}  {...panResponse.panHandlers}>
                     <View
                         inspectDisplayName="ActionSheetContent"
                         style={locMem({
@@ -302,12 +300,13 @@ export const ActionSheet = (props: ActionSheetProps) => {
                         }, isVertical)}
                         css="wi:100% he:100% pa:10 flex:1 ActionSheetContent">
                         {position == "Bottom" || position == "Right" ? handle : null}
-                        <View ifTrue={state.refItem.show || !props.lazyLoading}
+                        <View ifTrue={state.show || !props.lazyLoading}
                             css={_css}
                             style={locMem([(props.size != "content" ? {
                                 flex: 1,
                                 flexGrow: 1
-                            } : undefined)], props.size)} onLayout={locMem(({ nativeEvent }) => {
+                            } : undefined)], props.size)}
+                            onLayout={locMem(({ nativeEvent }) => {
                                 if (props.size == "content") {
                                     state.batch(() => {
                                         state.size = nativeEvent.layout;

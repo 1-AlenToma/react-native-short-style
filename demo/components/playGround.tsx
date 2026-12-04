@@ -11,7 +11,7 @@ export const PlayGround = () => {
             "txt": "fow-bold",
             "txtContainer > Text:first-child": ".txt co-red",
             "txtContainer > Text:eq(1)": ".txt co-yellow",
-            "txtContainer > Text:last-of-type": "co-blue fow-normal-!important .txt"
+            "txtContainer > Text:last-of-type": "co-blue .txt fow-normal-!important"
         }, null, 4),
         error: ""
     }).build();
@@ -22,7 +22,7 @@ export const PlayGround = () => {
             const parsedJSON = JSON.parse(state.value);
             // Overwrite styling map references dynamically
             themeContext.injectStyle(parsedJSON)
-            console.log(parsedJSON)
+            console.log("Parsed Style PlayGround:", parsedJSON);
             state.error = "";
         } catch (e) {
             state.error = e.toString();

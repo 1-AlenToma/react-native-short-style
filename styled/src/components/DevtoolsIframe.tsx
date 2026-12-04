@@ -52,7 +52,7 @@ export const DevtoolsIframe = ({ children }) => {
             };
         }, []);
     if (__DEV__ && Platform.OS == "web")
-        devToolsHandlerContext.hook("data.isOpened", "host", "data.settings.elementSelection", "data.settings.webDevToolsIsOpen");
+        devToolsHandlerContext.useHook("data.isOpened", "host", "data.settings.elementSelection", "data.settings.webDevToolsIsOpen");
    
     if (!devToolsHandlerContext.host || !devToolsHandlerContext.data.isOpened || !__DEV__ || Platform.OS != "web" || !devToolsHandlerContext.data.settings.webDevToolsIsOpen)
         return children;

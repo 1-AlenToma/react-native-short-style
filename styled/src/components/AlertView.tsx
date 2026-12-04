@@ -9,12 +9,13 @@ import { useLocalMemo } from "../hooks";
 
 export const AlertView = () => {
 
-    globalData.hook("alertViewData.data");
-    globalData.bind("alertViewData.data.callBack");
+    globalData.useHook("alertViewData.data");
+    globalData.useBind("alertViewData.data.callBack");
     const state = StateBuilder({
         size: undefined
     }).build();
     const { locMem, locMemo } = useLocalMemo();
+    
     globalData.useEffect(() => {
         if (state.size)
             state.size = undefined;
@@ -42,8 +43,8 @@ export const AlertView = () => {
                             state.size.height = Math.max(state.size.height, 200)
                         }
                     })}>
-                    <Text css={`fos-md fow:bold`} ifTrue={data.title != undefined}>{data.title}</Text>
-                    <Text css={`fos-${data.size ?? "sm"} co:gray pal:2`}>{data.message ?? ""}</Text>
+                    <Text css={`fos-lg fow:bold`} ifTrue={data.title != undefined}>{data.title}</Text>
+                    <Text css={`fos-${data.size ?? "md"} co:gray pal:2`}>{data.message ?? ""}</Text>
                 </View>
                 <View ifTrue={data.callBack != undefined} css="alertViewButtonContainer">
                     <Button text={data.yesText ?? "Yes"} onPress={locMem(() => answer(true))} />

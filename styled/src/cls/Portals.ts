@@ -1,6 +1,8 @@
 type Listener = () => void;
 export class UpFunc {
     private listeners = new Set<Listener>();
+    private isNotifyScheduled = false;
+
 
     subscribe = (fn: Listener) => {
         this.listeners.add(fn);
@@ -8,9 +10,14 @@ export class UpFunc {
     };
 
     protected notify() {
-        for (const fn of this.listeners) {
-            fn();
-        }
+        if (this.isNotifyScheduled) return;
+        this.isNotifyScheduled = true;
+        queueMicrotask(() => {
+            this.isNotifyScheduled = false; // <-- Reset here!
+            for (const fn of this.listeners) {
+                fn();
+            }
+        });
     }
 }
 

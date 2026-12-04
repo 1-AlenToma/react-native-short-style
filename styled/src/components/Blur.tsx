@@ -5,9 +5,9 @@ import { useLocalMemo } from "../hooks";
 
 export const Blur = (props: BlurProps) => {
     let hProps = { ...props };
-    const { mem, memo} = useLocalMemo();
+    const { locMem} = useLocalMemo();
     const Component = props.onPress ? AnimatedTouchableOpacity : AnimatedView;
-    const onPress = mem((event: any) => {
+    const onPress = locMem((event: any) => {
         props?.onPress?.(event);
     }, props.onPress)
     if (!hProps.onPress && hProps.activeOpacity === undefined)
@@ -15,5 +15,5 @@ export const Blur = (props: BlurProps) => {
     if (props.onPress)
         hProps.onPress = onPress;
 
-    return (<Component inspectDisplayName="Blur" {...hProps} css={memo(()=> x => x.cls("_blur").joinRight(hProps.css), hProps.css)} />)
+    return (<Component inspectDisplayName="Blur" {...hProps} css={locMem(x=> x.cls("_blur").joinRight(hProps.css), hProps.css)} />)
 }

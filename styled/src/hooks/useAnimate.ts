@@ -6,6 +6,7 @@ import {
     Easing,
 } from "react-native";
 import { useLocalMemo } from "./useLocalMemo";
+import { newId } from "react-smart-state";
 
 export const useAnimate = ({
     y,
@@ -27,18 +28,19 @@ export const useAnimate = ({
         })
     ).current;
 
-    const animating = React.useRef({ x: undefined, y: undefined, isAnimating: false }).current;
+    const animating = React.useRef({
+        x: undefined,
+        y: undefined,
+        isAnimating: false,
+        token: {}
+    }).current;
     const animateY = mem((
         value: any,
         onFinished?: Function,
         sp?: any
     ) => {
-        if (animate.y == currentValue.y) {
-            onFinished?.();
-            animating.isAnimating = false;
-            return;
-        }
-        currentValue.y = value;
+
+
         run(
             value,
             animate.y,
@@ -48,8 +50,9 @@ export const useAnimate = ({
                 animate.y.flattenOffset();
                 onFinished?.();
             },
-            sp
+            sp == 0 || value == currentValue.y ? 0 : sp,
         );
+        currentValue.y = value;
     })
 
     const animateX = mem((
@@ -57,12 +60,6 @@ export const useAnimate = ({
         onFinished?: Function,
         sp?: number
     ) => {
-        if (value == currentValue.x) {
-            onFinished?.();
-            animating.isAnimating = false;
-            return;
-        }
-        currentValue.x = value;
         run(
             value,
             animate.x,
@@ -72,8 +69,9 @@ export const useAnimate = ({
                 animate.x.flattenOffset();
                 onFinished?.();
             },
-            sp
+            sp == 0 || value == currentValue.x ? 0 : sp,
         );
+        currentValue.x = value;
     })
 
     const run = mem((
@@ -84,16 +82,20 @@ export const useAnimate = ({
         sp?: number,
     ) => {
         try {
-            animating.isAnimating = true;
+            animating.token = animating.token ?? {};
+            const currentToken = animating.token[key] = newId();
             animating[key]?.stop?.();
+            animating[key] = undefined;
 
             // If speed is 0, set value immediately
             if (sp === 0) {
                 animObject.setValue(value);
-                animating.isAnimating = false;
+                animating.isAnimating = Boolean(animating.x || animating.y);
                 onFinished?.();
                 return;
             }
+
+            animating.isAnimating = true;
 
             animating[key] = Animated.timing(animObject, {
                 toValue: value,
@@ -104,18 +106,32 @@ export const useAnimate = ({
             });
 
             animating[key].start(() => {
-                animating.isAnimating = false;
-                onFinished?.();
+                if (currentToken === animating.token[key]) {
+                    animating[key] = undefined;
+                    animating.isAnimating = Boolean(animating.x || animating.y);
+                    onFinished?.();
+                }
             });
         } catch (e) {
+            animating.isAnimating = false;
             console.error("animObject", e);
         }
     });
 
 
+    const animateYAsync = mem(async (value: any, onFinished?: Function, sp?: any) => {
+        animateY(value, onFinished, sp);
+    });
+
+    const animateXAsync = mem(async (value: any, onFinished?: Function, sp?: any) => {
+        animateX(value, onFinished, sp);
+    });
+
     return {
         animateY,
         animateX,
+        animateYAsync,
+        animateXAsync,
         run,
         animate,
         currentValue,

@@ -13,13 +13,14 @@ import { useLocalMemo } from "../hooks";
 export const ToolTip = React.forwardRef<ToolTipRef, ToolTipProps>((props, ref) => {
 
     const context = React.useContext(InternalThemeContext);
-    globalData.hook("window")
+    globalData.useHook("window")
     const state = StateBuilder(() => ({
         visible: false,
         ref: undefined as typeof View | undefined,
         pos: undefined as Size | undefined,
         toolTipSize: undefined as Size | undefined,
         mounted: false,
+        id: newId()
     })).ignore("ref", "pos", "toolTipSize").build();
     const { locMem } = useLocalMemo();
 
@@ -87,7 +88,7 @@ export const ToolTip = React.forwardRef<ToolTipRef, ToolTipProps>((props, ref) =
             state.visible = !state.visible;
         })} style={style.o} css={locMem(x => x.joinRight(style.c), style.c)}>
             {props.children}
-            <Portal visible={state.visible && state.pos != undefined}>
+            <Portal id={state.id} visible={state.visible && state.pos != undefined}>
                 <View css={locMem(x => x.fillView().maW("95%").cls("_abc").pos(0, 0).baC(".co-transparent").zI(300))}>
                     <Blur css="zi:1 bac:transparent" onPress={locMem(() => state.visible = false)} />
                     <View onLayout={locMem(({ nativeEvent }) => {

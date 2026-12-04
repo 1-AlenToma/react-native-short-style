@@ -14,6 +14,8 @@ export const ProgressView = () => {
         <ProgressBar value={state.sliderValue} />
         <SliderView
             css="mat:30"
+            showValue={false}
+            disableValuePreview={false}
             animationType="spring"
             minimumValue={0}
             value={state.sliderValue}

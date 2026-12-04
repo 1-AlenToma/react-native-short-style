@@ -58,9 +58,10 @@ export const Button = (props: ButtonProps) => {
 
     return (
         <TouchableOpacity inspectDisplayName={"Button"} {...pressableProps}
-            onMouseLeave={onMouseLeave} onMouseEnter={onMouseEnter} css={locMemo(()=> x => x.cls(shadow, "_button button").joinRight(props.css).if(disabled, x => x.cls("disabled")), props.css, shadow, disabled)}>
+            onMouseLeave={onMouseLeave} onMouseEnter={onMouseEnter} 
+            css={locMemo(()=> x => x.cls(shadow, "_button button").joinRight(props.css).if(disabled, x => x.cls("disabled")), props.css, shadow, disabled)}>
             {props.icon}
-            <Text ifTrue={props.text != undefined} css={locMemo(()=> x => x.cls("fos-xs").joinRight(props.textCss), props.textCss)}>{props.text}</Text>
+            {props.text != undefined && (typeof props.text == "string" ? <Text css={locMemo(()=> x => x.cls("fos-xs").joinRight(props.textCss), props.textCss)}>{props.text}</Text> : props.text)}
         </TouchableOpacity>
     )
 

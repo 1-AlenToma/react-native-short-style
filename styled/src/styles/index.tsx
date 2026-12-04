@@ -12,7 +12,7 @@ import NestedStyleSheet from "./NestedStyleSheet";
 import CssStyleSheet from "./CssStyleSheet";
 import cssTranslator, { clearCss } from "./cssTranslator";
 import { IParent } from "../Typse";
-import { useStyled, PositionContext, useLocalRef, useTimer } from "../hooks";
+import { useStyled, PositionContext, useLocalRef, useTimer, useLocalMemo } from "../hooks";
 
 export class CMBuilder {
     __name: string;
@@ -84,6 +84,7 @@ export class CMBuilder {
         const isDev = __DEV__ && !noneDevtools;
         const inspect = isDev && devToolsHandlerContext.data.isOpened;
         const myref = React.useRef(null);
+        const {locMem, locMemo} = useLocalMemo();
         if (isDev) {
             devToolsHandlerContext.useEffect(() => {
                 if (devToolsHandlerContext.data.changedProps.has(id)) {
@@ -121,13 +122,13 @@ export class CMBuilder {
         const isTextWeb = CM.displayName === "Text" && Platform.OS === "web";
         const _css = typeof css == "function" ? css(new CSSStyle()).toString() : css;
         // Memoized values
-        const classNames = React.useMemo(() => {
+        const classNames = locMemo(() => {
             const cls = ValueIdentity.getClasses(_css, themeContext.systemThemes);
             //   if (cls.length > 0)
             //  console.log(cls.join(","));
             return cls;
-        }, [_css, themeContext.systemThemes]);
-        const className = React.useMemo(() => classNames.join(" "), [classNames]);
+        }, _css, themeContext.systemThemes);
+        const className = locMemo(() => classNames.join(" "), classNames);
 
         const dataSet =
             __DEV__ && Platform.OS === "web" && _css
@@ -135,11 +136,11 @@ export class CMBuilder {
                 : undefined;
 
         if (isTextWeb) {
-            globalData.hook("activePan");
+            globalData.useHook("activePan");
         }
 
         const current = variant ? `${this.__name}.${variant}` : this.__name;
-        const fullPath = React.useMemo(() => [...context.path, current], [context.path, current]);
+        const fullPath = locMemo(() => [...context.path, current], context.path, current);
 
         const componentParent = new IParent();
         componentParent.index = positionContext.index ?? 0;
@@ -229,10 +230,10 @@ export class CMBuilder {
         );
 
         let cssStyle = {
-            ...(React.useMemo(() => {
+            ...(locMemo(() => {
                 if (!_css || _css.trim().length === 0) return undefined;
                 return cssTranslator(_css, themeContext.systemThemes);
-            }, [_css, themeContext.systemThemes]) ?? {} as any)
+            }, _css, themeContext.systemThemes) ?? {} as any)
         };
 
         //**

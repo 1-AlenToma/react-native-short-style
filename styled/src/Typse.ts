@@ -14,6 +14,8 @@ interface NodeProps extends Record<string, any> {
 }
 
 
+export type TextOrNode<T> = T | (string & {})
+
 export type ElementTool = {
     name: string;
     children?: any[];
@@ -155,7 +157,7 @@ export type IConProps = StyledProps & {
 }
 
 export type ButtonProps = {
-    text?: string;
+    text?: TextOrNode<React.ReactNode>;
     icon?: React.ReactNode;
     textCss?: CSS_String;
     disabled?: ((() => boolean) | boolean);
@@ -250,6 +252,8 @@ export type ModalProps = {
     onHide: () => void;
     disableBlurClick?: boolean;
     addCloser?: boolean;
+    header?: TextOrNode<React.ReactNode>;
+    headerContainerStyle?: CSS_String;
     children: React.ReactNode | React.ReactNode[];
     style?: ViewStyle;
     css?: CSS_String;
@@ -266,10 +270,10 @@ export type ActionSheetProps = Omit<ModalProps, "animationStyle"> & {
 
 
 export type AlertViewAlertProps = {
-    message: string | React.ReactNode;
+    message: TextOrNode<React.ReactNode>;
     size?: CssSize;
-    title?: React.ReactNode;
-    okText?: string;
+    title?: TextOrNode<React.ReactNode>;
+    okText?: TextOrNode<React.ReactNode>;
     css?: CSS_String
 }
 
@@ -279,13 +283,14 @@ export type ToastProps = Omit<AlertViewAlertProps, "okText"> & {
     // default is .01
     loaderCounter?: number;
     loaderBg?: ColorValue;
-    type?: "Warning" | "Error" | "Info" | "Success"
-    position?: "Top" | "Bottom"
+    type?: "Warning" | "Error" | "Info" | "Success";
+    position?: "Top" | "Bottom";
+    closeIcon?: React.ReactNode;
 }
 
 export type AlertViewProps = AlertViewAlertProps & {
-    yesText?: string;
-    cancelText?: string;
+    yesText?: TextOrNode<React.ReactNode>;
+    cancelText?: TextOrNode<React.ReactNode>;
 }
 
 
@@ -358,6 +363,8 @@ export type TabBarProps = StyledProps & {
     onTabChange?: (index: number) => void;
     disableScrolling?: boolean;
     footer?: React.ReactNode;
+    disableSwipe?: boolean;
+    onSwipe?: () => boolean;
     header?: {
         style?: GenericCSS<ViewStyle, CSS_String>;
         textStyle?: GenericCSS<TextStyle, CSS_String>;
@@ -395,6 +402,7 @@ export type DropdownRefItem = {
 
 export type DropdownListProps = StyledProps & {
     items: DropdownItem[],
+    lazyLoading?: boolean; // only for actionSheet
     render?: (item: DropdownItem) => React.ReactNode;
     onSelect?: (item: DropdownItem) => void;
     selectedValue?: any;
@@ -412,12 +420,15 @@ export type DropdownListProps = StyledProps & {
 
 export type CollabseProps = StyledProps & {
     defaultActive?: boolean;
-    text?: string | React.ReactNode;
+    text?: TextOrNode<React.ReactNode>;
     icon?: React.ReactNode;
     headerStyle?: CSS_String | ViewStyle;
     children: React.ReactNode;
     onActiveStateChange?: (isActive: boolean) => void;
     lazyLoading?: boolean;
+    onAnimationEnd?: (isActive: boolean) => void;
+    animationIcon?: React.ReactNode;
+
 }
 
 export type LoaderRef = {

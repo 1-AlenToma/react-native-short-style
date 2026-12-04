@@ -5,8 +5,8 @@
   "type": "commonjs",
   "scripts": {
     "link": "npm link file:../react-native-short-style-devtools --legacy-peer-deps",
-    "linkS": "cd ../styled && npm run buildThis && npm run assets && npm pack && cd ../demo && npm install ../styled/react-native-short-style-1.4.4.tgz",
-    "export": "rmdir /s /q dist && expo export",
+    "linkS": "cd ../styled && npm run buildThis && npm run assets && npm pack && cd ../demo && npm install ../styled/react-native-short-style-1.4.5.tgz",
+    "export": "rmdir /s /q dist && npm run linkS && expo export -p web",
     "start": "npm run link && npm run linkS && expo start -c",
     "android": "npm run link && npm run linkS && expo start --android",
     "ios": "expo start --ios",
@@ -21,33 +21,33 @@
     "./"
   ],
   "dependencies": {
-    "@expo/metro-runtime": "~57.0.6",
+    "@expo/metro-runtime": "~58.0.18",
     "@expo/vector-icons": "^15.0.2",
     "@legendapp/list": "^2.0.14",
     "@miblanchard/react-native-slider": "^2.6.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "css-select": "^5.1.0",
-    "expo": "^57.0.7",
-    "expo-constants": "~57.0.6",
-    "expo-font": "~57.0.1",
-    "expo-linking": "~57.0.3",
-    "expo-router": "~57.0.7",
-    "expo-status-bar": "~57.0.1",
+    "expo": "^58.1.1",
+    "expo-constants": "~58.0.16",
+    "expo-font": "~58.0.12",
+    "expo-linking": "~58.0.17",
+    "expo-router": "~58.0.34",
+    "expo-status-bar": "~58.0.5",
     "msgpackr": "^1.11.5",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "react-native": "0.86.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
     "react-native-get-random-values": "^1.11.0",
-    "react-native-safe-area-context": "~5.7.0",
-    "react-native-screens": "4.25.2",
-    "react-native-short-style": "file:../styled/react-native-short-style-1.4.3.tgz",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.30.1",
+    "react-native-short-style": "file:../styled/react-native-short-style-1.4.5.tgz",
     "react-native-short-style-devtools": "^1.0.3",
-    "react-native-web": "^0.21.2",
-    "react-smart-state": "^1.1.5"
+    "react-native-web": "^0.21.4",
+    "react-smart-state": "^1.1.6"
   },
   "devDependencies": {
     "@babel/core": "^7.29.0",
-    "@types/react": "~19.2.4",
+    "@types/react": "~19.3.0",
     "gh-pages": "^6.3.0",
     "typescript": "~6.0.3"
   },
@@ -63,5 +63,8 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "allowScripts": {
+    "msgpackr-extract@3.0.7": true
   }
 }

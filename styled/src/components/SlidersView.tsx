@@ -16,10 +16,14 @@ import { globalData } from "../theme/ThemeContext";
 export const SliderView = (props: NativeSlider.SliderProps & {
     enableButtons?: boolean,
     buttonCss?: CSS_String,
+    buttonIconCss?: CSS_String,
     ifTrue?: () => boolean | boolean,
     style?: ViewStyle,
     css?: string;
-    msTimeout?: number
+    msTimeout?: number,
+    disableValuePreview?: boolean;
+    showValue?: boolean;
+    showValueCss?: CSS_String;
 }) => {
 
     const state = StateBuilder({
@@ -66,17 +70,19 @@ export const SliderView = (props: NativeSlider.SliderProps & {
     return (
         <View ifTrue={props.ifTrue} css={locMem(x => x.cls("_slider juc:space-between").joinRight(props.css), props.css)} style={props.style}>
             <Button css={locMem(x => x.cls("_sliderButton").joinRight(props.buttonCss), props.buttonCss)}
-                icon={locMem(<Icon type="AntDesign" size={15} color="white" name="minus" />)}
+                icon={locMem(<Icon type="AntDesign" size={15} color="white" name="minus" css={props.buttonIconCss} />, props.buttonIconCss)}
                 ifTrue={props.enableButtons && btnValue != undefined}
                 onPressIn={locMem(() => state.sliding = true)}
                 disabled={btnValue != undefined && props.minimumValue >= btnValue}
                 whilePressed={minus} onPress={minus}></Button>
-
+            <Text ifTrue={props.showValue == true} css={locMem(x => x.joinLeft("_sliderThump di-flex mat-0 mal-5 mar-5 wi-20 he-24 bow-1 boc-gray").joinRight(props.showValueCss), props.showValueCss)}>
+                {`${readAble(btnValue as number, 1)}/${props.maximumValue}`}
+            </Text>
             <Slider
                 onStartShouldSetResponder={locMem(event =>
                     false
                 )}
-                renderAboveThumbComponent={locMem(() => <Text style={({ display: !state.sliding ? "none" : "flex" })} css="_sliderThump pointerEvents-none">{`${readAble(btnValue as number, 1)}/${props.maximumValue}`}</Text>, props.maximumValue, btnValue, state.sliding)}
+                renderAboveThumbComponent={props.disableValuePreview ? undefined : locMem(() => <Text style={({ display: !state.sliding ? "none" : "flex" })} css="_sliderThump pointerEvents-none">{`${readAble(btnValue as number, 1)}/${props.maximumValue}`}</Text>, props.maximumValue, btnValue, state.sliding)}
                 {...props}
                 onSlidingStart={locMem((event, index: number) => {
                     props.onSlidingStart?.(event, index);
@@ -92,7 +98,7 @@ export const SliderView = (props: NativeSlider.SliderProps & {
                 containerStyle={locMem({ ...props.containerStyle, flex: 1, width: "100%", overflow: props.enableButtons ? "hidden" : undefined, maxWidth: props.enableButtons ? (Platform.OS == "web" ? "50%" : "75%") : undefined }, props.containerStyle, props.enableButtons)}
                 onSlidingComplete={onChange} />
             <Button css={locMem(x => x.cls("_sliderButton").joinRight(props.buttonCss), props.buttonCss)}
-                icon={locMem(<Icon type="AntDesign" size={15} color="white" name="plus" />)}
+                icon={locMem(<Icon type="AntDesign" size={15} color="white" name="plus" css={props.buttonIconCss} />, props.buttonIconCss)}
                 ifTrue={props.enableButtons && btnValue != undefined}
                 disabled={btnValue != undefined && props.maximumValue <= btnValue}
                 onPressIn={locMem(() => state.sliding = true)}

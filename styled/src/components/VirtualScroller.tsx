@@ -24,7 +24,7 @@ const ScrollContext = React.createContext<{
 
 const ScrollIsVisibleView = ({ startIndex, children }: { startIndex: number, children: any }) => {
     const context = React.useContext(ScrollContext);
-    context.parentState.localBind("refItems.scrollOffset");
+    context.parentState.useLocalBind("refItems.scrollOffset");
     const numColumns = context.props.numColumns ?? 1;
     const rowIndex = Math.floor(startIndex / numColumns);
     const isHorizontal = context.props.horizontal;
@@ -164,7 +164,7 @@ export const VirtualScroller = React.forwardRef<VirtualScrollerViewRefProps, Vir
     const endReachedTimer = useTimer(200);
     const scrollToIndexTimer = useTimer(10);
     const numColumns = props.numColumns ?? 1;
-    const { locMem } = useLocalMemo();
+
     const state = StateBuilder(() => ({
         containerSize: undefined as Size | undefined,
         estimatedItemSize: props.itemSize?.size != undefined && typeof props.itemSize?.size == "number" ? props.itemSize.size : 0,
@@ -205,7 +205,7 @@ export const VirtualScroller = React.forwardRef<VirtualScrollerViewRefProps, Vir
             }
         }
     })).ignore("refItems", "containerSize", "scrollSettings", "itemSizes").build();
-
+    const { locMem } = useLocalMemo();
 
     const renderTimer = useTimer(100);
     const effectiveItems = locMem(state.estimatedItemSize === 0 ? props.items.slice(0, numColumns) : props.items, state.estimatedItemSize, props.items);

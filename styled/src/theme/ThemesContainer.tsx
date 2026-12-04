@@ -11,13 +11,16 @@ import { useLocalMemo, useTimer } from "../hooks";
 
 const StaticView = () => {
     const [, forceUpdate] = React.useState(0);
-    const timer = useTimer(10);
-    React.useEffect(() => {
-        return globalData.portals.subscribe(() => {
-            timer(() => {
-                forceUpdate(x => x + 1 < 1000 ? x + 1 : 0);
-            });
+
+    React.useLayoutEffect(() => {
+        const unsub = globalData.portals.subscribe(() => {
+            forceUpdate(x => (x + 1 < 1000 ? x + 1 : 0));
         });
+        // Catch any portal added before StaticView's layout effect ran
+        if (globalData.portals.totalItems > 0) {
+            forceUpdate(x => (x + 1 < 1000 ? x + 1 : 0));
+        }
+        return unsub;
     }, []);
 
     return (
@@ -31,18 +34,20 @@ const StaticView = () => {
     );
 };
 
+
+
 // To Do later, preparse rules on render by babel script. this will simplify and make per faster
 function useParseStyles(obj: Record<string, any>, selectedIndex: number): Rule[] {
     const parsedTheme = React.useRef({}).current;
     const parsedThemeObject = React.useRef<any>();
-    if ((!parsedTheme[selectedIndex] || __DEV__ || obj !== parsedThemeObject.current)  && obj)
-        parsedThemeObject.current= obj;
+    if ((!parsedTheme[selectedIndex] || __DEV__ || obj !== parsedThemeObject.current) && obj) {
+        parsedThemeObject.current = obj;
         parsedTheme[selectedIndex] = Object.entries(obj).map(([selector, style]) => ({
             selectors: selector.split(",").map((s) => s.trim()),
             parsedSelector: selector.split(",").map(x => parseSelector(x.trim())),
             style,
         }));
-
+    }
     return parsedTheme[selectedIndex];
 }
 
@@ -51,20 +56,17 @@ const ThemeInternalContainer = ({ children }: any) => {
     const state = StateBuilder({
         containerSize: { height: 0, width: 0, y: 0, x: 0 }
     }).ignore("containerSize").build();
-    const { memo, mem } = useLocalMemo();
+    const { locMem } = useLocalMemo();
 
 
     const contextValue = React.useMemo(() => ({
         containerSize: () => state.containerSize
-
     }), []);
-
-
 
     return (
         <InternalThemeContext.Provider value={contextValue}>
             <DevtoolsIframe>
-                <NativeView onLayout={mem((event) => {
+                <NativeView onLayout={locMem((event) => {
                     if (Platform.OS !== "web") {
                         event.target.measure(
                             (x, y, width, height) => {
@@ -82,12 +84,12 @@ const ThemeInternalContainer = ({ children }: any) => {
                         state.containerSize.x = event.nativeEvent.layout.x;
                         globalData.containerSize = state.containerSize;
                     }
-                })} style={mem({ backgroundColor: "transparent", flex: 1, width: "100%", height: "100%" })}>
+                })} style={locMem({ backgroundColor: "transparent", flex: 1, width: "100%", height: "100%" })}>
                     <DevToolLayoutSelector />
                     <StaticView />
                     <ToastView />
                     <AlertView />
-                    <NativeView style={mem({
+                    <NativeView style={locMem({
                         width: "100%",
                         height: "100%",
                         zIndex: 1
@@ -102,7 +104,7 @@ const ThemeInternalContainer = ({ children }: any) => {
 
 export const DevToolLayoutSelector = () => {
     try {
-        devToolsHandlerContext.hook("data.settings.elementSelection", "data.isOpened");
+        devToolsHandlerContext.useHook("data.settings.elementSelection", "data.isOpened");
         const positionsRef = React.useRef<Map<any, Size>>(new Map());
         const [highlight, setHighlight] = React.useState<Size | null>(null);
         const [clicked, setClicked] = React.useState<Size | null>(null);
@@ -334,7 +336,7 @@ export const DevToolLayoutSelector = () => {
 
 
 export const ThemeContainer = (props: IThemeContext & { children: any }) => {
-    globalData.hook("window");
+    globalData.useHook("window");
     const [ready, setReady] = React.useState(false);
     const devtoolOpend = React.useRef(devToolsHandlerContext.data.isOpened);
     const [injectedStyles, setInjectedStyles] = React.useState<any>(); // this is only internal for demo
@@ -343,8 +345,8 @@ export const ThemeContainer = (props: IThemeContext & { children: any }) => {
         devToolsHandlerContext.host = props.localIp;
 
     if (__DEV__) {
-        devToolsHandlerContext.hook("data.isOpened").on(() => devToolsHandlerContext.data.isOpened);
-        devToolsHandlerContext.hook("data.rerender").on(() => devToolsHandlerContext.data.rerender != undefined)
+        devToolsHandlerContext.useHook("data.isOpened").on(() => devToolsHandlerContext.data.isOpened);
+        devToolsHandlerContext.useHook("data.rerender").on(() => devToolsHandlerContext.data.rerender != undefined)
     }
 
     // if (devToolsHandlerContext.data.isOpened == false && __DEV__)
@@ -400,7 +402,7 @@ export const ThemeContainer = (props: IThemeContext & { children: any }) => {
 
     return (
         <StyleContext.Provider value={{ rules: rules ?? [], path: [], parent: undefined }}>
-            <ThemeContext.Provider value={{ ...props, systemThemes: theme, injectStyle: (item: object)=> setInjectedStyles(item)}}>
+            <ThemeContext.Provider value={{ ...props, systemThemes: theme, injectStyle: (item: object) => setInjectedStyles(item) }}>
                 <ThemeInternalContainer>
                     {props.children}
                 </ThemeInternalContainer>

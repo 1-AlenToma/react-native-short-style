@@ -15,15 +15,15 @@ import { Portal } from "./Portal";
 
 export const Fab = (props: FabProps) => {
     const { animateY, animate, currentValue } = useAnimate();
-    const { locMem } = useLocalMemo();
+
     const state = StateBuilder(() => ({
         visible: false,
         id: newId(),
         size: undefined as Size | undefined
     })).ignore("size").build();
-
+    const { locMem } = useLocalMemo();
     if (props.follow == "Window")
-        globalData.hook("window");
+        globalData.useHook("window");
 
 
     const animateState = () => {
@@ -114,9 +114,9 @@ export const Fab = (props: FabProps) => {
                     })
                 }]
         }, animate.y)} css={locMem(x => x.joinRight("mat:10 bac:transparent overflow:hidden miw:100 zi:1 _abc").joinRight(itemStyle.animatedItemPosition), itemStyle.animatedItemPosition)} key={state.id + "View"} >
-                {
-                    props.children
-                }
+            {
+                props.children
+            }
         </AnimatedView >
     )
 

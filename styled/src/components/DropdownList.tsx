@@ -13,7 +13,7 @@ import { Platform } from "react-native";
 
 const DropDownItemController = ({ item, index, state, props }: { props: DropdownListProps, item: DropdownItem, index: number, state: any }) => {
     const localState = StateBuilder({ selected: undefined as number | undefined }).build();
-    const { locMem } = useLocalMemo()
+    const { locMem } = useLocalMemo();
     return (
         <View
             onMouseEnter={locMem(() => {
@@ -43,7 +43,7 @@ export const DropdownList = React.forwardRef<DropdownRefItem, DropdownListProps>
         selectedValue: props.selectedValue,
         propsSize: undefined as Size | undefined,
     }).ignore("propsSize").build();
-    const { locMem , locMemo} = useLocalMemo();
+    const { locMem, locMemo } = useLocalMemo();
 
     const mode = props.mode ?? "Modal";
 
@@ -69,7 +69,7 @@ export const DropdownList = React.forwardRef<DropdownRefItem, DropdownListProps>
 
     const Component = locMem(mode == "Modal" ? Modal : mode == "ActionSheet" ? ActionSheet : TabView, mode);
     const selectedText = props.items.find(x => x.value == state.selectedValue)?.label;
-    let componentsProps: any = { css: `he:${props.size ?? "50%"} DropDownListItems`, addCloser: true, size: props.size ?? "50%", isVisible: state.visible, onHide: () => state.visible = false }
+    let componentsProps: any = { lazyLoading: props.lazyLoading, css: `he:${props.size ?? "50%"} DropDownListItems`, addCloser: true, size: props.size ?? "50%", isVisible: state.visible, onHide: () => state.visible = false }
     if (mode == "Fold") {
         componentsProps = {
         }
@@ -96,7 +96,7 @@ export const DropdownList = React.forwardRef<DropdownRefItem, DropdownListProps>
                 })} onMouseEnter={locMem(() => state.shadow = "sh-sm")}
                     onMouseLeave={locMem(() => state.shadow = "")}
                     onPress={locMem(() => state.visible = !state.visible)}
-                    css={locMemo(()=> `wi:95% he:30 fld:row ali:center bow:.5 bor:5 _overflow boc:#CCC DropdownList ${state.shadow} ${optionalStyle(props.css).c}`, state.shadow, props.css)}>
+                    css={locMemo(() => `wi:95% he:30 fld:row ali:center bow:.5 bor:5 _overflow boc:#CCC DropdownList ${state.shadow} ${optionalStyle(props.css).c}`, state.shadow, props.css)}>
                     <View css="fl:1 wi:85% he:100% borw:.5 juc:center pal:5 boc:#CCC bac-transparent">
                         <Text style={locMem(selectedText ? undefined : { color: "#CCC" }, selectedText)} css="fos-sm">
                             {selectedText ?? props.placeHolder}

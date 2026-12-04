@@ -8,6 +8,7 @@ import { globalData } from "../theme/ThemeContext";
 let styledItems = {};
 export const Icon = (props: IConProps) => {
     const [flash, setFlash] = React.useState<any>(undefined);
+    const { locMemo } = useLocalMemo();
     const timer = useTimer(props.flashSpeed ?? 1000);
     let TypeIcon = globalData.icons[props.type];
     if (props.flash && TypeIcon)
@@ -17,12 +18,12 @@ export const Icon = (props: IConProps) => {
             else setFlash(props.color)
         })
 
-    let stl: any = React.useMemo(() => {
+    let stl: any = locMemo(() => {
         let d = flatStyle(props.style);
         if (flash)
             d.color = flash;
         return d;
-    }, [props.style, flash]);
+    }, props.style, flash);
 
     if (TypeIcon == undefined) {
         console.warn(`Icon type ${props.type} not found`, "please set ThemeContainer.icons to your exported icons");

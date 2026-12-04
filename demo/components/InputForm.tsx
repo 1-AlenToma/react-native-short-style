@@ -259,7 +259,7 @@ export const InputForm = () => {
     }).build();
     const { mem } = useLocalMemo();
     return (
-        <FormGroup  formStyle="Headless" labelPosition="Top" title='User-Form'>
+        <FormGroup formStyle="Headless" labelPosition="Top" title='User-Form'>
             <FormItem title="FullName" icon={mem({ type: "AntDesign", name: "user" })}>
                 <TextInput onChangeText={mem(txt => console.log(txt))} />
             </FormItem>
@@ -270,8 +270,15 @@ export const InputForm = () => {
                 <TextInput css="fl:1" />
             </FormItem>
             <FormItem title="Country" info="Select where you are from" icon={mem({ type: "AntDesign", name: "flag" })}>
-                <DropdownList itemSize={mem({ size: 35, overscanCount: 100 })} numColumns={undefined} mode="ActionSheet" enableSearch={true} css="wi:100%"
-                    selectedValue={state.selectedValue} onSelect={mem((value) => {
+                <DropdownList
+                    itemSize={mem({ size: 35, overscanCount: 100 })}
+                    numColumns={undefined}
+                    mode="ActionSheet"
+                    enableSearch={true}
+                    css="wi:100%"
+                    lazyLoading={true}
+                    selectedValue={state.selectedValue}
+                    onSelect={mem((value) => {
                         state.selectedValue = value.value
                     })}
                     items={countries} />

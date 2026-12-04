@@ -1,6 +1,6 @@
 {
   "name": "react-native-short-style",
-  "version": "1.4.4",
+  "version": "1.4.6",
   "description": "#react-native-short-style",
   "author": "1-AlenToma",
   "license": "MIT",
@@ -63,6 +63,6 @@
     "css-to-react-native": "*",
     "msgpackr": "*",
     "react-native-short-style-devtools": "*",
-    "react-smart-state": "^1.1.5"
+    "react-smart-state": "^1.1.6"
   }
 }

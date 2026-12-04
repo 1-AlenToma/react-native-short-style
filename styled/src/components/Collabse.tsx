@@ -11,19 +11,16 @@ import * as ReactNtive from "react-native";
 export const Collabse = React.forwardRef<DropdownRefItem, CollabseProps>((props, ref) => {
 
     const state = StateBuilder({
-        visible: props.defaultActive ?? false,
-        prefix: props.defaultActive ? "minus" : "plus"
+        visible: props.defaultActive ?? false
     }).build();
     const { locMem, locMemo } = useLocalMemo();
 
-    const { animate, animateY, animateX } = useAnimate({ speed: 300, useNativeDriver: false });
+    const { animate, animateYAsync, animateXAsync } = useAnimate({ speed: 300, useNativeDriver: false });
     const show = locMem(() => {
-        animateX(state.visible ? 1 : 0, () => {
+        animateXAsync(state.visible ? 1 : 0,
+            () => { }, 1000)
 
-        }, 1000)
-        animateY(state.visible ? 1 : 0, () => {
-            state.prefix = state.visible ? "minus" : "plus"
-        })
+        animateYAsync(state.visible ? 1 : 0, () => props.onAnimationEnd?.(state.visible));
     })
 
     setRef(ref, {
@@ -41,14 +38,27 @@ export const Collabse = React.forwardRef<DropdownRefItem, CollabseProps>((props,
         return null;
 
     return (
-        <View style={props.style} css={locMemo(()=> x => x.joinRight(`bor:5 wi:100% mih:30 bow:.5 boc:#CCC _overflow pa:5`).joinRight(props.css), props.css)}>
+        <View style={props.style} css={locMemo(() => x => x.joinRight(`bor:5 wi:100% mih:30 bow:.5 boc:#CCC _overflow pa:5`).joinRight(props.css), props.css)}>
             <TouchableOpacity onPress={locMem(() => {
                 props.onActiveStateChange?.(!state.visible);
                 state.visible = !state.visible;
-            }, props.onActiveStateChange)} css={locMemo(()=> x => x.joinLeft("wi:100% he:30 ali:center fld:row").joinRight(props.headerStyle), props.headerStyle)}>
+            }, props.onActiveStateChange)} css={locMemo(() => x => x.joinLeft("wi:100% he:30 ali:center fld:row").joinRight(props.headerStyle), props.headerStyle)}>
                 {props.icon}
                 <Text css="fos-lg fow:bold">{props.text}</Text>
-                <Icon type="AntDesign" css="_abc ri:2" size={20} name={state.prefix} />
+                <AnimatedView
+                    css="_abc ri-2 wi-20 he-20 ali-center jus-center"
+                    style={{
+                        transform: [
+                            {
+                                rotate: animate.y.interpolate({
+                                    inputRange: [0, 1],
+                                    outputRange: ["0deg", "180deg"],
+                                }),
+                            },
+                        ],
+                    }}>
+                    {props.animationIcon ?? <Icon type="AntDesign" size={20} name="down" />}
+                </AnimatedView>
             </TouchableOpacity>
             <AnimatedView css="wi:100%" style={{
                 overflow: "hidden",

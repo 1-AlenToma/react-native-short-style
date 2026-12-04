@@ -17,13 +17,13 @@ export const ModalView = () => {
             childVis: false
         }
     }).build();
-    const { mem } = useLocalMemo();
+    const { locMem } = useLocalMemo();
 
-    const Alert = mem(() => {
+    const Alert = locMem(() => {
         AlertDialog.alert({ message: "This a test Text for alert dialog", title: "Success", css: x => x.wi(Platform.OS == "web" ? "30%" : "80%") });
     })
 
-    const Toast = mem((type: any) => {
+    const Toast = locMem((type: any) => {
         AlertDialog.toast({
             message: "Loaders are enabled by default. Use `loader`, `loaderBg` to change the default behavior",
             title: type,
@@ -34,7 +34,7 @@ export const ModalView = () => {
     });
 
 
-    const Confirm = mem(async () => {
+    const Confirm = locMem(async () => {
         let answer = await AlertDialog.confirm({
             message: "Deleting the post will remove it permanently and cannot be undone. Please confirm if you want to proceed.",
             title: "Are you sure you want to delete this post?",
@@ -45,53 +45,52 @@ export const ModalView = () => {
     })
 
     let info = `wi:${Platform.OS == "web" ? "30%" : "80%"}`
-
+    
     return (
         <BlockContainer>
             <Block title="Modal Example">
-                <Button onPress={mem(() => state.modal1 = true)} text="Show Modal" />
-                <Modal animationStyle="Opacity" isVisible={state.modal1} addCloser={true} onHide={mem(() => state.modal1 = false)}>
-                    <Text>this is modal 1</Text>
-                    <Button onPress={mem(() => state.modal2 = true)} text="Show Modal 2" />
+                <Button onPress={locMem(() => state.modal1 = true)} text="Show Modal" />
+                <Modal header="This is modal 1" animationStyle="Opacity" isVisible={state.modal1} addCloser={true} onHide={locMem(() => state.modal1 = false)}>
+                    <Button onPress={locMem(() => state.modal2 = true)} text="Show Modal 2" />
                 </Modal>
-                <Modal css={info} isVisible={state.modal2} onHide={() => state.modal2 = false}>
-                    <Text css={mem(x => x.foS(12).co("red"))}>this is modal 2</Text>
+                <Modal css={info} addCloser={true} isVisible={state.modal2} onHide={locMem(() => state.modal2 = false)}>
+                    <Text css={locMem(x => x.foS(12).co("red"))}>this is modal 2</Text>
                 </Modal>
             </Block>
 
             <Block title="ActionSheet">
-                <Button onPress={mem(() => {
+                <Button onPress={locMem(() => {
                     state.actionSheet.position = "Bottom";
                     state.actionSheet.visible = true
                 })} text="ActionSheet Bottom" />
 
-                <Button onPress={mem(() => {
+                <Button onPress={locMem(() => {
                     state.actionSheet.position = "Top";
                     state.actionSheet.visible = true
                 })} text="ActionSheet Top" />
 
-                <Button onPress={mem(() => {
+                <Button onPress={locMem(() => {
                     state.actionSheet.position = "Left";
                     state.actionSheet.visible = true
                 })} text="ActionSheet Left" />
 
-                <Button onPress={mem(() => {
+                <Button onPress={locMem(() => {
                     state.actionSheet.position = "Right";
                     state.actionSheet.visible = true
                 })} text="ActionSheet Right" />
-                <Modal css="he-80% wi-80% dialogtest" isVisible={state.actionSheet.childVis} onHide={mem(() => state.actionSheet.childVis = false)}>
+                <Modal css="he-80% wi-80% dialogtest" isVisible={state.actionSheet.childVis} onHide={locMem(() => state.actionSheet.childVis = false)}>
                     <Text>this is a test</Text>
                 </Modal>
-                <ActionSheet position={state.actionSheet.position} size={Platform.OS == "web" ? "30%" : "50%"} isVisible={state.actionSheet.visible} onHide={mem(() => state.actionSheet.visible = false)}>
-                    <View css="fl-1" ifTrue={()=> state.actionSheet.visible}>
-                        <ScrollView style={mem({ maxHeight: "95%" })}>
+                <ActionSheet position={state.actionSheet.position} size={Platform.OS == "web" ? "content" : "50%"} isVisible={state.actionSheet.visible} onHide={locMem(() => state.actionSheet.visible = false)}>
+                    <View css="fl-1 miw-200 wi-100%" ifTrue={()=> state.actionSheet.visible}>
+                        <ScrollView style={locMem({ maxHeight: "100%", minWidth:"100%" })}>
                             {
-                                mem(["Play", "Share", "Delete", "Favorit", "Cancel"].map(x => (
+                                locMem(["Play", "Share", "Delete", "Favorit", "Cancel"].map(x => (
                                     <TouchableOpacity onPress={async () => {
                                         if (await AlertDialog.confirm("Close ActionSheet"))
                                             state.actionSheet.visible = false;
                                         else state.actionSheet.childVis = true;
-                                    }} css="actionButton" key={x} >
+                                    }} css="actionButton ma-0" key={x} >
                                         <Text>{x}</Text>
                                     </TouchableOpacity>
                                 )))
