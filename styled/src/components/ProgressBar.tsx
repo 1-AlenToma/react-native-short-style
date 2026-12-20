@@ -8,62 +8,59 @@ import {
 import { proc } from "../config";
 import { ProgressBarProps, Size } from "../Typse";
 import { Blur } from "./Blur";
+import { PrimitiveObject } from "react-smart-state";
 
 
 export const ProgressBar = ({
     value,
-    ifTrue,
     color,
     speed,
     css,
     style,
     children
 }: ProgressBarProps) => {
-    const [size, setSize] = React.useState<Size>();
-    const { animate, animateX } = useAnimate({
+    const width = PrimitiveObject(0);
+    const { animate, animateXAsync, animating } = useAnimate({
         speed: speed ?? 50
     });
-    const { locMem } = useLocalMemo();
+    const { locMem, locMemo } = useLocalMemo();
     const applyProc = locMem(() => {
-        if (size)
-            animateX(
+        animateXAsync(
+            Math.round(
+                proc(
+                    Math.round(value * 100),
+                    width.value
+                )
+            ), undefined, animating.isAnimating ? 0 : undefined
+        );
+    }, value)
+    React.useEffect(() => {
+        applyProc();
+    }, [value, width.value]);
+
+    let bound: number[] = locMemo(() => {
+        const data: number[] = [];
+        for (let i = 0; i <= 100; i++) {
+            data.push(
                 Math.round(
-                    proc(
-                        Math.round(value * 100),
-                        size.width
-                    )
+                    proc(i, width.value ?? 100)
                 )
             );
-    }, size, value)
-    React.useEffect(() => {
-        applyProc();
-    }, [value]);
+        }
 
-    React.useEffect(() => {
-        applyProc();
-    }, [size]);
-
-    let bound: number[] = [];
-    for (let i = 0; i <= 100; i++) {
-        bound.push(
-            Math.round(
-                proc(i, size?.width ?? 100)
-            )
-        );
-    }
+        return data;
+    }, width.value);
 
     return (
         <View
-            ifTrue={ifTrue}
             inspectDisplayName="ProgressBar"
             onLayout={locMem(e => {
-                setSize(e.nativeEvent.layout);
-            }, size)}
+                width.value = e.nativeEvent.layout.width;
+            })}
             style={style}
             css={locMem(x => x.cls("_progressBar", "ProgressBar").joinRight(css), css)}>
             <Blur css="zi:1" />
-            <View
-                css="zi:3 bac:transparent wi-100% juc-center ali-center fld-row">
+            <View css="zi:3 bac:transparent wi-100% juc-center ali-center fld-row">
                 {children}
             </View>
             <AnimatedView
@@ -79,7 +76,7 @@ export const ProgressBar = ({
                             })
                         }
                     ]
-                }, animate.x, bound)}
+                }, value, animate.x, bound)}
             />
         </View>
     );
