@@ -1,6 +1,6 @@
 {
   "name": "react-native-short-style",
-  "version": "1.4.8",
+  "version": "1.4.9",
   "description": "#react-native-short-style",
   "author": "1-AlenToma",
   "license": "MIT",
@@ -24,10 +24,19 @@
     "node": ">=10"
   },
   "keywords": [
-    "css in js",
-    "css3",
-    "css in react-native",
-    "react-native css"
+    "react-native",
+    "expo",
+    "styling",
+    "css-selectors",
+    "nested-styles",
+    "utility-css",
+    "shorthand-css",
+    "stylesheet",
+    "ui-components",
+    "theming",
+    "tailwind",
+    "babel-plugin",
+    "typescript"
   ],
   "scripts": {
     "clean": "rmdir /s /q dist",
