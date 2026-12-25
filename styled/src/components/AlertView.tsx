@@ -22,7 +22,7 @@ export const AlertView = () => {
     }, "window", "alertViewData.data")
 
     const answer = locMem((a) => {
-        globalData.alertViewData.data.callBack?.(a);
+        globalData.alertViewData.data?.callBack?.(a);
         globalData.alertViewData.data = undefined;
     })
 
