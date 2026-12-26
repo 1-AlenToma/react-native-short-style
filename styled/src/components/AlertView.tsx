@@ -29,7 +29,7 @@ export const AlertView = () => {
     const data: AlertViewFullProps = globalData.alertViewData.data ?? {} as any;
 
     return (
-        <Modal css={locMemo(() => x => x.joinLeft(data.css).joinRight("pa-0 ma-0"), data.css)}
+        <Modal css={locMem(x => x.joinLeft(data.css).joinRight("pa-0 ma-0"), data.css)}
             style={locMem({ minHeight: state.size?.height, minWidth: state.size?.width }, state.size)}
             disableBlurClick={data.callBack != undefined}
             isVisible={globalData.alertViewData.data != undefined}

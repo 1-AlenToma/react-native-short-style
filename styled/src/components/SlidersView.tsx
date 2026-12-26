@@ -4,7 +4,7 @@ import {
     useLocalMemo,
     useTimer
 } from "../hooks";
-import { ifSelector, readAble } from "../config";
+import {  readAble } from "../config";
 import { CSS_String } from "../Typse";
 import { Button } from "./Button";
 import { Icon } from './Icon';

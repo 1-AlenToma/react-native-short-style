@@ -1,6 +1,6 @@
 {
   "name": "react-native-short-style",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "#react-native-short-style",
   "author": "1-AlenToma",
   "license": "MIT",
@@ -39,14 +39,14 @@
     "typescript"
   ],
   "scripts": {
-    "clean": "rmdir /s /q dist",
+    "clean": "if exist dist rmdir /s /q dist",
     "buildThis": "npm run clean && tsc && npm run assets && tsx scripts/transform-dist.ts",
     "build": "npm run buildThis && cd ../demo && npm run export",
     "assets": "cpx \"src/assets/**/*\" dist/src/assets",
     "ready": "npm run build",
     "web": "cd ../demo && npx expo start",
-    "test": "tsc  && jest tsx ./dist/test/Methods.test.js",
-    "beta": "npm publish --tag beta"
+    "beta": "npm publish --tag beta",
+    "dev": "nodemon --watch src --ext ts,tsx,json --exec \"npm run buildThis\""
   },
   "peerDependencies": {
     "react": "*",
@@ -61,6 +61,7 @@
     "@types/react": "*",
     "@types/react-native": "*",
     "cpx": "*",
+    "nodemon": "^3.1.14",
     "tsx": "*",
     "typescript": "*"
   },
@@ -71,7 +72,6 @@
     "@miblanchard/react-native-slider": "*",
     "css-to-react-native": "*",
     "msgpackr": "*",
-    "react-native-short-style-devtools": "*",
     "react-smart-state": "^1.1.6"
   }
 }

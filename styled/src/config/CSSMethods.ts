@@ -103,8 +103,6 @@ export const ValueIdentity = {
         let parsedValue = rest;
         let important = false;
 
-
-
         // Check for $className notation
         if (!(/^(\.( +)?(\d))/g.test(parsedValue.trim())) && parsedValue.trim().startsWith(".")) {
             //  console.log(parsedValue)

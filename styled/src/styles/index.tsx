@@ -5,7 +5,7 @@ import {
     TouchableOpacity,
     Platform,
 } from "react-native";
-import { devToolsHandlerContext, globalData, StyleContext, ThemeContext } from "../theme/ThemeContext";
+import { globalData, StyleContext, ThemeContext } from "../theme/ThemeContext";
 import { CSSProps, CSSStyle } from "./CSSStyle";
 import { ifSelector, newId, refCreator, setRef, ValueIdentity, flatStyle } from "../config";
 import NestedStyleSheet from "./NestedStyleSheet";
@@ -73,48 +73,15 @@ export class CMBuilder {
     }
 
 
-    render({ children, variant, style, css, ifTrue, noneDevtools, ...props }: CSSProps<any>, ref: any) {
-        ifTrue = ifSelector(ifTrue);
+    render({ children, variant, style, css, ifTrue, ...props }: CSSProps<any>, ref: any) {
+        ifTrue = ifTrue !== undefined ? ifSelector(ifTrue) : undefined;
         let internalProps = Object.assign({}, props);
         const id = useLocalRef(newId);
         const context = React.useContext(StyleContext);
         const themeContext = React.useContext(ThemeContext);
         const positionContext = React.useContext(PositionContext);
-        const [changedProps, setChangedProps] = React.useState<any>(undefined);
-        const isDev = __DEV__ && !noneDevtools;
-        const inspect = isDev && devToolsHandlerContext.data.isOpened;
         const myref = React.useRef(null);
-        const {locMem, locMemo} = useLocalMemo();
-        if (isDev) {
-            devToolsHandlerContext.useEffect(() => {
-                if (devToolsHandlerContext.data.changedProps.has(id)) {
-                    const item: any = devToolsHandlerContext.data.changedProps.get(id);
-                    if (!item?.handled || !changedProps) {
-                        setChangedProps({ ...item });
-                        if (item)
-                            item.handled = true;
-                    }
-                } else if (changedProps) {
-                    setChangedProps(undefined) // clear it as reload has been triggered
-                }
-            }, "data.propsUpdated");
-        }
-
-        if (inspect && changedProps) {
-            try {
-                let item = changedProps;
-                style = item.style ?? {};
-                if ("ifTrue" in item)
-                    ifTrue = item.ifTrue ?? ifTrue;
-                internalProps = { ...internalProps, ...item, _viewId: undefined, _elementIndex: undefined, _parent_viewId: undefined }
-                if (item.children && typeof children == "string")
-                    children = item.children;
-                // console.log("internal", changedProps);
-            } catch (e) {
-                console.error(e);
-            }
-
-        }
+        const { locMemo, memKey } = useLocalMemo();
 
         const CM = this.__View;
         const childrenArray = React.Children.toArray(children).filter(Boolean);
@@ -124,8 +91,6 @@ export class CMBuilder {
         // Memoized values
         const classNames = locMemo(() => {
             const cls = ValueIdentity.getClasses(_css, themeContext.systemThemes);
-            //   if (cls.length > 0)
-            //  console.log(cls.join(","));
             return cls;
         }, _css, themeContext.systemThemes);
         const className = locMemo(() => classNames.join(" "), classNames);
@@ -144,7 +109,6 @@ export class CMBuilder {
 
         const componentParent = new IParent();
         componentParent.index = positionContext.index ?? 0;
-        //  prt.total = posContext.total ?? context.parent?.total ?? 1;
         componentParent.classPath = classNames;
         componentParent.type = this.__name;
         componentParent.props = { className, type: this.__name, ...internalProps, children };
@@ -198,7 +162,7 @@ export class CMBuilder {
 
                     const childKey = `styled-child-${frag?.key ?? ''}:${child.key ?? idx}`;
                     result.push(
-                        <PositionContext.Provider key={`styled-wrapper-${childKey}`} value={{ index: idx, parentId: id }}>
+                        <PositionContext.Provider key={`styled-wrapper-${childKey}`} value={memKey(`${idx}${id}`, { index: idx, parentId: id })}>
                             {child}
                         </PositionContext.Provider>
                     );
@@ -248,7 +212,7 @@ export class CMBuilder {
             delete cssStyle.important;
         }
 
-        let styles = changedProps ? [style] : (Array.isArray(style)
+        let styles = (Array.isArray(style)
             ? [_styles, cssStyle, ...style]
             : [_styles, cssStyle, style]
         ).filter(Boolean);
@@ -257,59 +221,12 @@ export class CMBuilder {
             styles.push({ userSelect: "none" });
         }
 
-        if (inspect && ifTrue != false) {
-            if (changedProps && changedProps._deletedItems?.style)
-                devToolsHandlerContext.cleanDeletedItemsStyle(styles, changedProps._deletedItems.style);
-        }
 
         useEffect(() => {
             return () => {
                 clearCss(id);
-                // clear it
-                if (inspect) {
-                    devToolsHandlerContext.components.delete(id);
-                    devToolsHandlerContext.delete(id);
-
-                }
             }
         }, [])
-
-
-        if (__DEV__) {
-            useEffect(() => {
-                const patch = async () => {
-                    if (inspect && ifTrue != false) {
-                        if (internalProps?.inspectDisplayName)
-                            delete internalProps.inspectDisplayName;
-                        devToolsHandlerContext.patch({
-                            name: props.inspectDisplayName ?? this.__name,
-                            children: [],
-                            props: {
-                                ifTrue: ifTrue !== false,
-                                ...devToolsHandlerContext.cleanProps({ ...internalProps, style: { ...flatStyle(styles, "_props", "transforms", "important") }, css }),
-                                classes: devToolsHandlerContext.withKeysOnly(keySelectors),
-                                _viewId: id,
-                                _elementIndex: positionContext.index,
-                                _parent_viewId: positionContext.parentId ?? "__0__",
-                                ...(typeof children == "string" ? { children } : {})
-                            }
-                        });
-                    } else if (inspect) {
-                        devToolsHandlerContext.delete(id);
-                        devToolsHandlerContext.components.delete(id);
-                    };
-                }
-
-                if (inspect) {
-                    patch();
-                }
-            }, [
-                inspect,
-                styles,
-                internalProps,
-                children
-            ]);
-        }
 
         if (ifTrue == false)
             return null;
@@ -326,14 +243,11 @@ export class CMBuilder {
                 <CM
                     dataSet={dataSet}
                     {...internalProps}
-                    ref={ref || inspect ? (c) => {
+                    ref={ref ? (c) => {
                         this.setRef(ref, c, myref);
-                        if (inspect)
-                            c ? devToolsHandlerContext.components.set(id, c) : devToolsHandlerContext.components.delete(id);
                     } : undefined}
-                    style={styles}>
-                    {mappedChildren.length > 0 ? mappedChildren : null}
-                </CM>
+                    style={styles}
+                    children={mappedChildren.length > 0 ? mappedChildren : null} />
             </StyleContext.Provider>
         );
     }

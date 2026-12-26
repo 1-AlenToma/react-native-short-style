@@ -1,7 +1,6 @@
 import * as React from "react";
 import { View, Text } from "./ReactNativeComponents";
 import { FormGroupProps, FormItemProps } from "../Typse";
-import { ifSelector } from "../config";
 import { Icon } from "./Icon";
 import { ToolTip } from "./ToolTip";
 import { useLocalMemo } from "../hooks";
@@ -12,17 +11,14 @@ export const FormItem = (props: FormItemProps) => {
     const context = React.useContext(ForGroupContext);
     const { locMem, locMemo } = useLocalMemo();
     const labelPosition = props.labelPosition ?? context.labelPosition ?? "Top";
-    if (ifSelector(props.ifTrue) == false)
-        return null;
-
     const icon: any = props.icon;
     const css = "mar:5";
 
     return (
-        <View style={props.style} css={locMemo(() => x => x.cls("_formItem", "FormItem").joinRight(props.css), props.css)}>
-            <View css={locMemo(() => x => x.flD(labelPosition == "Top" ? "column" : "row").if(labelPosition == "Top", "ali-flex-start", "ali-center juc-space-between"), props.css)}>
+        <View style={props.style} css={locMem(x => x.cls("_formItem", "FormItem").joinRight(props.css), props.css)}>
+            <View css={locMem(x => x.flD(labelPosition == "Top" ? "column" : "row").if(labelPosition == "Top", "ali-flex-start", "ali-center juc-space-between"), props.css)}>
                 <View css="fld-row">
-                    <View ifTrue={icon != undefined} css={locMemo(() => x => x.maW(20).joinRight(css), props.css)}>
+                    <View ifTrue={icon != undefined} css={locMem(x => x.maW(20).joinRight(css), props.css)}>
                         {icon && icon.type ? <Icon size={15} color={"white"} {...icon} /> : icon}
                     </View>
                     <View ifTrue={props.title != undefined} css={css}>
@@ -34,7 +30,7 @@ export const FormItem = (props: FormItemProps) => {
                         }
                     </ToolTip>
                 </View>
-                <View css={locMemo(() => x => x.cls("_formItemCenter", "_formItemCenter" + labelPosition).if(labelPosition == "Top", x => x.wi("100%")), labelPosition)}>
+                <View css={locMem(x => x.cls("_formItemCenter", "_formItemCenter" + labelPosition).if(labelPosition == "Top", x => x.wi("100%")), labelPosition)}>
                     {props.children}
                 </View>
                 <ToolTip postion="Top" containerStyle={"po:relative le:1"} ifTrue={props.info != undefined && labelPosition != "Top"} text={props.info}>

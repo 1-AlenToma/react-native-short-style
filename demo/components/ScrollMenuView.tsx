@@ -12,7 +12,7 @@ export const ScrollMenuView = () => {
     return (
         <View css="fl-1">
             <Button onPress={() => state.visible = true} icon={<Icon type="Entypo" name="menu" size={20} />} />
-            <ActionSheet position="Right" size={"40%"} isVisible={state.visible} onHide={() => state.visible = false}>
+            <ActionSheet dragHandler="All" position="Right" size={"40%"} isVisible={state.visible} onHide={() => state.visible = false}>
                 <Button onPress={() => state.selectedIndex = 0} text="View 1" css={`${state.selectedIndex == 0 ? "bac-red" : ""}`} />
                 <Button onPress={() => state.selectedIndex = 1} text="View 2" css={`${state.selectedIndex == 1 ? "bac-red" : ""}`} />
                 <Button onPress={() => state.selectedIndex = 2} text="View 3" css={`${state.selectedIndex == 2 ? "bac-red" : ""}`} />

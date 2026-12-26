@@ -3,7 +3,7 @@ import StateBuilder from "../States";
 import { CheckBoxListProps, CheckBoxProps } from "../Typse";
 import { FormGroup } from "./FormGroup";
 import { View, Text, TouchableOpacity, AnimatedView } from "./ReactNativeComponents";
-import { ifSelector, newId, optionalStyle } from "../config";
+import { newId, optionalStyle } from "../config";
 import { Icon } from "./Icon";
 import { useAnimate, useLocalMemo } from "../hooks";
 type CheckBoxListContext = {
@@ -85,8 +85,6 @@ export const CheckBoxList = (props: CheckBoxListProps) => {
     }, [props.children])
 
     let items = Array.isArray(props.children) ? props.children : [props.children];
-    if (ifSelector(props.ifTrue) == false)
-        return null;
     return (
         <CheckBoxContext.Provider value={contextValue}>
             <ViewItem title={props.label} {...props}>
@@ -189,12 +187,12 @@ export const CheckBox = (props: Omit<CheckBoxProps, "selectionType">) => {
                 }, disabled, props.onPress)}>
                 <Text ifTrue={props.label != undefined && labelPostion == "Left"} css="fos-sm">{props.label}</Text>
                 <View style={locMemo(() => ({ backgroundColor: color(state.checked) }), state.checked)} css={`_checkBox_${labelPostion}`} >
-                    <Icon ifTrue={state.checked} type="AntDesign" css={locMemo(() => x => x.co(".co-light"))} name="check" size={24} />
+                    <Icon ifTrue={state.checked} type="AntDesign" css={locMem(x => x.co(".co-light"))} name="check" size={24} />
                 </View>
                 <Text ifTrue={props.label != undefined && labelPostion == "Right"} css="fos-sm">{props.label}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={props.style}
-                css={locMemo(() => x => x.cls("_checkBox").juC("flex-end").maB(5).joinRight(props.css).cls(disabledCss), disabledCss, props.css)}
+                css={locMem(x => x.cls("_checkBox").juC("flex-end").maB(5).joinRight(props.css).cls(disabledCss), disabledCss, props.css)}
                 ifTrue={checkBoxType == "RadioButton"}
                 onPress={locMem(() => {
                     if ((!state.checked || selectionType == "CheckBox" || !context.ids) && !disabled)

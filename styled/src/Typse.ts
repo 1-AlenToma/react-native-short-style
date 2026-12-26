@@ -120,7 +120,6 @@ export type StyledProps = {
     style?: ViewStyle | TextStyle;
     id?: string;
     inspectDisplayName?: string;
-    noneDevtools?: boolean;
     logGeneratedCSS?: { logIdentifier?: string; }
 };
 
@@ -170,14 +169,6 @@ export type IExtraThemeContext = {
 }
 
 export type IThemeContext = {
-    /** If you want to use react-native-short-style-devtools to inspect your renderred views and styles, then assign this 
-     * to your local ip.
-     * also make sure port 7778 and ws 7780 are accesesable.
-     * after you run 
-     * in chrome run http://localhost:7778/ to view the inspector
-     * if localhost dose not work try getting your lanip(ip4) by runnuing ipconfig in cmd 
-     */
-    localIp?: string;
     /** selectedThemeIndex */
     selectedIndex: number;
     /** All themes eg black, light themes, it is a list of NestedStyleSheets */
@@ -200,6 +191,10 @@ export type IThemeContext = {
 
     /** Used by the parser only */
     readonly systemThemes?: Record<string, any>;
+    /**
+     * this will update
+     */
+    triggerAppUpdateOnWindowResize?: boolean;
 }
 
 export type InternalThemeContext = {
@@ -247,6 +242,10 @@ export type GlobalState = {
 type Percentage = `${number}%` | number;
 export type AnimationStyle = "Scale" | "Opacity";
 
+export type ValidEasingKey = ((value: number) => number) | {
+    [K in keyof typeof Easing]: (typeof Easing)[K] extends (value: number) => number ? K : never;
+}[keyof typeof Easing];
+
 export type ModalProps = {
     isVisible: boolean;
     onHide: () => void;
@@ -259,13 +258,16 @@ export type ModalProps = {
     css?: CSS_String;
     speed?: number;
     animationStyle?: AnimationStyle;
-    easing?: Easing
+    easing?: ValidEasingKey;
 }
 
 export type ActionSheetProps = Omit<ModalProps, "animationStyle"> & {
     size: Percentage | "content";
     lazyLoading?: boolean;
+    //** this is calculated based on size default 40% */
+    closeThreshold?: Percentage;
     position?: "Bottom" | "Top" | "Left" | "Right";
+    dragHandler?: "Header" | "All" // default is header
 }
 
 
@@ -357,6 +359,7 @@ export type TabItemProps = StyledProps & {
 export type TabBarProps = StyledProps & {
     children: MenuChildren | MenuChildren[];
     lazyLoading?: boolean;
+    lazyLoadingUnloadedView?:  "LoadingScreen" | React.ReactElement;
     loadingText?: string | React.ReactNode;
     selectedTabIndex?: number;
     position?: "Top" | "Bottom";
@@ -407,6 +410,7 @@ export type DropdownListProps = StyledProps & {
     onSelect?: (item: DropdownItem) => void;
     selectedValue?: any;
     mode?: "Modal" | "ActionSheet" | "Fold",
+    dragHandler?: "Header" | "All"; // only for actionSheet
     placeHolder?: string;
     selectedItemCss?: string;
     size?: Percentage; // for Modal or ActionSheet mode

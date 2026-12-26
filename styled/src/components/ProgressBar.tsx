@@ -59,8 +59,8 @@ export const ProgressBar = ({
             })}
             style={style}
             css={locMem(x => x.cls("_progressBar", "ProgressBar").joinRight(css), css)}>
-            <Blur css="zi:1" />
-            <View css="zi:3 bac:transparent wi-100% juc-center ali-center fld-row">
+            <Blur css="zi-1" />
+            <View css="zi-3 bac:transparent wi-100% juc-center ali-center fld-row">
                 {children}
             </View>
             <AnimatedView

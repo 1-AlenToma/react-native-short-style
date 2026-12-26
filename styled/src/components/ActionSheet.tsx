@@ -20,6 +20,7 @@ export const ActionSheet = (props: ActionSheetProps) => {
     globalData.useHook("containerSize")
     let position = props.position ?? "Bottom";
     const isVertical = ["Top", "Bottom"].includes(position);
+    const dragHandler = props.dragHandler ?? "Header";
     const state = StateBuilder(() => ({
         id: newId(),
         size: undefined as Size | undefined,
@@ -28,27 +29,39 @@ export const ActionSheet = (props: ActionSheetProps) => {
         refItem: {
             startValue: 0,
             isTouched: false,
-            interpolate: [],
+            loaded: false
         }
-    })).ignore("refItem").build();
+    })).ignore("refItem", "size").build();
+    const contendChangeTimer = useTimer(10);
+    const loadedtimer = useTimer(20)
 
     const { locMem, locMemo } = useLocalMemo();
-    let getHeight = () => {
+
+    let sheetSize = locMem(() => {
         let h: any = props.size ?? "50%";
         if (props.size == "content") {
             h = (isVertical ? state.size?.height : state.size?.width) ?? "5%";
         }
-
 
         if ((typeof h === "string")) {
             h = proc(parseFloat((h?.toString() ?? "0").replace(/%/g, "").trim()), (isVertical ? globalData.containerSize.height : globalData.containerSize.width));
         }
         let value = Math.min(h, proc(isVertical ? globalData.containerSize.height : globalData.containerSize.width, 90));
         return value;
+    }, props.size, position)
+
+    const closeThreshold = () => {
+        let threshold = props.closeThreshold ?? "40%";
+        if (typeof threshold == "string") {
+            const percent = parseFloat(threshold.replace(/%/g, "").trim());
+            threshold = (sheetSize() * percent) / 100;
+        }
+
+        return threshold;
     }
 
     const timer = useTimer(100);
-    const { animateYAsync, animateXAsync, animate } = useAnimate({
+    const { animateYAsync, animateXAsync, animate, animating } = useAnimate({
         y: 0,
         x: 0,
         speed: props.speed,
@@ -58,49 +71,31 @@ export const ActionSheet = (props: ActionSheetProps) => {
     const blurAnimation = useAnimate({
         speed: 20
     });
-    const setSize = () => {
+    let interpolate = () => {
+        const aSize = sheetSize();
         let size = globalData.containerSize;
-        let containerHeight = size.height;
-        let sheetHeight = Math.abs(containerHeight - getHeight());
+        return [0, aSize, isVertical ? size.height : size.width]
 
-        if (position == "Top") {
-            containerHeight = 0
-            sheetHeight = -(getHeight() - size.y);
-        }
-
-        if (position == "Left") {
-            containerHeight = -getHeight();
-            sheetHeight = 0;
-        }
-
-        if (position == "Right") {
-            containerHeight = Math.min(globalData.containerSize.width, size.width)
-            sheetHeight = Math.abs(containerHeight - getHeight());
-        }
-
-        state.refItem.interpolate = [containerHeight, sheetHeight]
-
-    };
-    setSize();
+    }
 
     const firstValue = (show?: boolean) => {
-        let index = 1;
-        if (position == "Bottom" || position == "Right")
-            index = 0;
-        if (position == "Top" || position == "Left")
-            index = 1;
-        if (show == false && (position == "Bottom" || position == "Right"))
-            index = 1;
-        if (show == false && (position == "Top" || position == "Left"))
-            index = 0;
-        return state.refItem.interpolate[index]
+        let inter = interpolate();
+        show = show == undefined ? state.isVisible : show;
+        switch (position) {
+            case "Bottom":
+            case "Right":
+                return show ? inter[0] : inter[1];
+            case "Top":
+            case "Left":
+                return show ? inter[0] : -inter[1];
+        }
     }
 
     let toggle = async (show: boolean) => {
-        setSize();
-
         if (show && !state.isVisible) {
             state.isVisible = show;
+            if (!state.refItem.loaded)
+                return;
         }
 
         if (props.lazyLoading && !show && state.show) {
@@ -109,12 +104,13 @@ export const ActionSheet = (props: ActionSheetProps) => {
 
         const fn = !isVertical ? animateXAsync : animateYAsync;
         blurAnimation.animateXAsync(show ? 1 : 0, undefined, 20)
-        fn(
-            firstValue(show),
+        await fn(firstValue(show && state.refItem.loaded),
             () => {
                 state.batch(() => {
-                    if (!show && props.isVisible)
+                    if (!show && props.isVisible) {
+                        state.refItem.loaded = false;
                         props.onHide();
+                    }
                     if (show != state.isVisible) {
                         state.isVisible = show;
                     }
@@ -123,13 +119,11 @@ export const ActionSheet = (props: ActionSheetProps) => {
                         state.show = show;
                 });
             }
-        );
-    };
+            , animating.isAnimating || !state.refItem.loaded ? 0 : undefined);
+    }
 
     const screenSizeUpdated = () => {
         timer(() => {
-            setSize();
-
             if (state.isVisible || props.isVisible) {
                 //animate.flattenOffset();
                 toggle(props.isVisible)
@@ -142,131 +136,158 @@ export const ActionSheet = (props: ActionSheetProps) => {
         screenSizeUpdated();
     }, [position]);
 
-    globalData.useEffect(() => {
-        screenSizeUpdated();
-    }, "screen");
-
-    state.useEffect(() => {
-        screenSizeUpdated();
-    }, "size")
+    React.useEffect(() => {
+        if (props.size === "content")
+            screenSizeUpdated();
+    }, [state.size])
 
     // Run the animation whenever the internal visibility actually shifts
     React.useEffect(() => {
         toggle(props.isVisible);
     }, [props.isVisible]);
 
-
-    const handleStyle: any = {};
-    if (!isVertical && position == "Left")
-        handleStyle.right = 8;
-    if (!isVertical && position == "Right")
-        handleStyle.left = 8;
-    if (isVertical && position == "Top")
-        handleStyle.bottom = 8;
-    if (isVertical && position == "Bottom")
-        handleStyle.top = 8;
-
-    const _css: any = React.useMemo(() => {
-        return x => x.joinLeft("zi-5 maw-99% ._overflow mat-5 bac-transparent").joinRight(props.css).zI(5).importantValue();
-    }, [props.css]);
-
-    let Handle = Platform.OS == "web" ? TouchableOpacity : View;
-    const handle = (<Handle
-        activeOpacity={1}
-        onPressIn={locMem(() => state.refItem.isTouched = true)}
-        onPressOut={locMem(() => state.refItem.isTouched = false)}
-        style={locMem({
-            backgroundColor: "transparent",
-            ...handleStyle
-        }, position, isVertical)}
-        css={!isVertical ? "_actionSheet_horizontal_handle" : "_actionSheet_vertical_handle"}
-        onTouchStart={locMem((e) => {
-            state.refItem.isTouched = true;
-        })}>
-        <TouchableOpacity
-            onPress={locMem(() => {
-                toggle(false);
-                // state.isVisible = false;
-            }, toggle)}
-            css={!isVertical ? "_actionSheet_horizontal_handle_Button" : "_actionSheet_vertical_handle_Button"}>
-        </TouchableOpacity>
-    </Handle>)
-
-
-    const panResponse =
-        PanResponder.create({
-            onMoveShouldSetPanResponder: (
-                evt,
-                gestureState
-            ) => {
-                const { dx, dy } = gestureState;
-                return (
-                    (state.refItem.isTouched) &&
-                    (dx > 2 ||
-                        dx < -2 ||
-                        dy > 2 ||
-                        dy < -2)
-                );
-            },
-            onPanResponderGrant: (
-                e,
-                gestureState
-            ) => {
-                if (!isVertical)
-                    state.refItem.startValue = gestureState.dx;
-                else
-                    state.refItem.startValue = gestureState.dy;
-                animate.setValue({
-                    x: isVertical ? 0 : firstValue(),
-                    y: isVertical ? firstValue() : 0
-                });
-                animate.extractOffset();
-                return true;
-            },
-            onPanResponderMove: (e, gestureState) => {
-                if (!isVertical) {
-                    if (position == "Left")
-                        animate.x.setValue(gestureState.dx);
-                    else animate.x.setValue(-gestureState.dx)
-                }
-                else
-                    animate.y.setValue(-gestureState.dy);
-            },
-            onPanResponderRelease: (
-                evt,
-                gestureState
-            ) => {
-
-                let old = firstValue();
-                let newValue = !isVertical ? gestureState.dx : gestureState.dy;
-                let diff = newValue - state.refItem.startValue;
-                if (Math.abs(diff) > getHeight() / 3) {
-                    animate.flattenOffset();
-                    toggle(false);
-                } else {
-                    //   animate.flattenOffset();
-                    animateYAsync(old); // reset to start value
-                }
-                return false;
+    React.useEffect(() => {
+        if (!state.refItem.loaded && state.isVisible) {
+            toggle(true);
+        }
+        loadedtimer(() => {
+            if (state.isVisible) {
+                state.refItem.loaded = true;
+                toggle(true);
             }
-        });
-    let inputRange = [...state.refItem.interpolate].sort((a, b) => a - b);
-    let transform: any = {};
-    if (isVertical) {
-        transform.translateY = animate.y.interpolate({
-            inputRange: inputRange,
-            outputRange: state.refItem.interpolate,
-            extrapolate: "clamp"
-        })
-    } else {
-        transform.translateX = animate.x.interpolate({
-            inputRange: inputRange,
-            outputRange: state.refItem.interpolate,
-            extrapolate: "clamp"
-        })
-    }
-    let zIndex = globalData.portals.elems.has(state.id) ? globalData.portals.keys.indexOf(state.id) : globalData.portals.totalItems;
+        }, 100);
+    }, [state.isVisible, position, state.size])
 
+
+    const _css: any = locMemo(() => {
+        return x => x.joinLeft("zi-5 maw-99% ._overflow mat-5 bac-transparent").joinRight(props.css).zI(5).importantValue();
+    }, props.css);
+
+    const handle = locMemo(() => {
+        if (!state.isVisible)
+            return null;
+        const handleStyle: any = {};
+        if (!isVertical && position == "Left")
+            handleStyle.right = 8;
+        if (!isVertical && position == "Right")
+            handleStyle.left = 8;
+        if (isVertical && position == "Top")
+            handleStyle.bottom = 8;
+        if (isVertical && position == "Bottom")
+            handleStyle.top = 8;
+        let Handle = Platform.OS == "web" ? TouchableOpacity : View;
+        return (<Handle
+            activeOpacity={1}
+            onPressIn={locMem(() => state.refItem.isTouched = true)}
+            onPressOut={locMem(() => state.refItem.isTouched = false)}
+            style={locMem({
+                backgroundColor: "transparent",
+                ...handleStyle
+            }, position, isVertical)}
+            css={!isVertical ? "_actionSheet_horizontal_handle" : "_actionSheet_vertical_handle"}
+            onTouchStart={locMem((e) => {
+                state.refItem.isTouched = true;
+            })}>
+            <TouchableOpacity
+                onPress={locMem(() => {
+                    toggle(false);
+                    // state.isVisible = false;
+                }, toggle)}
+                css={!isVertical ? "_actionSheet_horizontal_handle_Button" : "_actionSheet_vertical_handle_Button"}>
+            </TouchableOpacity>
+        </Handle>)
+    }, toggle, isVertical, position)
+
+    const panResponse = !state.isVisible ? { panHandlers: {} } : PanResponder.create({
+        onMoveShouldSetPanResponder: (
+            evt,
+            gestureState
+        ) => {
+            const { dx, dy } = gestureState;
+            return (
+                (state.refItem.isTouched || dragHandler === "All") &&
+                (dx > 2 ||
+                    dx < -2 ||
+                    dy > 2 ||
+                    dy < -2)
+            );
+        },
+        onPanResponderGrant: (
+            e,
+            gestureState
+        ) => {
+            if (!isVertical)
+                state.refItem.startValue = gestureState.dx;
+            else
+                state.refItem.startValue = gestureState.dy;
+            animate.setValue({
+                x: isVertical ? 0 : firstValue(),
+                y: isVertical ? firstValue() : 0
+            });
+            animate.extractOffset();
+            return true;
+        },
+        onPanResponderMove: (e, gestureState) => {
+            if (!isVertical) {
+                animate.x.setValue(gestureState.dx);
+            } else {
+                animate.y.setValue(gestureState.dy);
+            }
+        },
+        onPanResponderRelease: (
+            evt,
+            gestureState
+        ) => {
+
+            let old = firstValue();
+            let newValue = !isVertical ? gestureState.dx : gestureState.dy;
+            let diff = newValue - state.refItem.startValue;
+            const _closeThreshold = closeThreshold();
+            const shouldClose = isVertical
+                ? (position === "Top" ? diff < -_closeThreshold : diff > _closeThreshold)
+                : (position === "Left" ? diff < -_closeThreshold : diff > _closeThreshold);
+
+            animate.flattenOffset();
+
+            if (shouldClose) {
+                toggle(false);
+            } else {
+                // Use animateXAsync for horizontal sheets, animateYAsync for vertical
+                (!isVertical ? animateXAsync : animateYAsync)(old);
+            }
+            return false;
+
+        }
+    })
+
+    const inter = interpolate();
+    const range = (position === "Top" || position === "Left")
+        ? [-inter[2], -inter[1], 0]
+        : inter;
+
+    let transform: any;
+    if (isVertical) {
+        transform = {
+            translateY: animate.y.interpolate({
+                inputRange: range,
+                outputRange: range,
+                extrapolate: "clamp"
+            })
+        }
+    } else {
+        transform = {
+            translateX: animate.x.interpolate({
+                inputRange: range,
+                outputRange: range,
+                extrapolate: "clamp"
+            })
+        }
+    }
+
+    const aSheetSize = sheetSize();
+    if (state.isVisible)
+        console.log("aSheetSize", aSheetSize)
+    let zIndex = globalData.portals.elems.has(state.id) ? globalData.portals.keys.indexOf(state.id) : globalData.portals.totalItems;
     return (
         <Portal id={state.id} visible={state.isVisible}>
             <View inspectDisplayName="ActionSheetContainer" css={`co-transparent _topPostion ActionSheetContainer zi-${zIndex + 300}`}>
@@ -275,24 +296,22 @@ export const ActionSheet = (props: ActionSheetProps) => {
                         inputRange: [0, 1],
                         outputRange: [0, .5]
                     })
-                }), blurAnimation.animate.x)} onPress={locMem(() => {
+                }), blurAnimation.animate.x)} onPress={() => {
                     if (!props.disableBlurClick)
                         toggle(false);
                     // state.isVisible= false;
-                }, props.disableBlurClick, toggle)} css="zi:1" />
+                }} css="zi:1" />
                 <AnimatedView
                     inspectDisplayName="ActionSheet"
                     onTouchEnd={locMem((event) => {
                         state.refItem.isTouched = false;
                     })}
                     css={`_actionSheet _actionSheet_${position} zi-2 ActionSheet`}
-                    style={[
-                        {
-                            width: !isVertical ? getHeight() : "99%",
-                            height: isVertical ? getHeight() : "100%",
-                            transform: [transform]
-                        },
-                    ]}  {...panResponse.panHandlers}>
+                    style={{
+                        width: !isVertical ? aSheetSize : "99%",
+                        height: isVertical ? aSheetSize : "100%",
+                        transform: [transform]
+                    }}  {...panResponse.panHandlers}>
                     <View
                         inspectDisplayName="ActionSheetContent"
                         style={locMem({
@@ -307,20 +326,22 @@ export const ActionSheet = (props: ActionSheetProps) => {
                                 flexGrow: 1
                             } : undefined)], props.size)}
                             onLayout={locMem(({ nativeEvent }) => {
-                                if (props.size == "content") {
-                                    state.batch(() => {
-                                        state.size = nativeEvent.layout;
-                                        state.size.height += 50 as any;
-                                        state.size.width += 50 as any;
-                                    })
-                                }
-                            })}>
+                                contendChangeTimer(() => {
+                                    if (props.size == "content") {
+                                        state.batch(() => {
+                                            state.size = nativeEvent.layout;
+                                            state.size.height += 50 as any;
+                                            state.size.width += 50 as any;
+                                        })
+                                    }
+                                });
+                            }, props.size)}>
                             {props.children}
                         </View>
                         {position == "Top" || position == "Left" ? handle : null}
                     </View>
                 </AnimatedView >
-            </View>
-        </Portal>
+            </View >
+        </Portal >
     );
 }

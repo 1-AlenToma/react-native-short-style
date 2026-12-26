@@ -8,11 +8,11 @@ export const ReadyView = (props: Omit<Native.ViewProps, "ref"> & { timeout?: num
     const state = createState(() => ({
         size: undefined as any
     })).ignore("size").timeout(props.timeout ?? 100).build();
-    const {mem} = useLocalMemo();
+    const {locMem} = useLocalMemo();
 
 
     return (<View {...props} css={x => x.fl(1).joinRight(props.css)} 
-    onLayout={mem((event) => {
+    onLayout={locMem((event) => {
         state.size = event.nativeEvent.layout;
         props.onLayout?.(event);
     }, props.onLayout)}>

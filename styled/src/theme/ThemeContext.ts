@@ -2,7 +2,6 @@ import * as React from "react";
 import { IThemeContext, GlobalState, InternalThemeContext as internalThemeContext, StyleContextType, CSSStorage, StyledKey, IExtraThemeContext } from "../Typse";
 import StateBuilder from "react-smart-state";
 import { Dimensions, Platform } from "react-native";
-import { DevtoolsHandler } from "../config/DevToolsHandler";
 import { Portals } from "../cls";
 export const ThemeContext = React.createContext({
     selectedIndex: 0,
@@ -61,9 +60,6 @@ const getWebStorage = () => {
     }
 }
 
-
-export const devToolsHandlerContext = StateBuilder<DevtoolsHandler>(new DevtoolsHandler()).ignore("ws", "que", "components", "treeQue").globalBuild();
-
 const portals = new Portals();
 
 export const globalData = StateBuilder<GlobalState>(() => ({
@@ -73,7 +69,7 @@ export const globalData = StateBuilder<GlobalState>(() => ({
     panEnabled: true,
     icons: undefined,
     themeIndex: 0,
-    containerSize: { height: 0, width: 0 },
+    containerSize: { height: 0, width: 0, y: 0, x: 0 },
     portals: portals,
     alertViewData: {
         data: undefined,
@@ -131,5 +127,6 @@ export const globalData = StateBuilder<GlobalState>(() => ({
     "window",
     "storage",
     "tStorage",
+    "containerSize",
     "icons")
     .globalBuild();

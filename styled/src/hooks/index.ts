@@ -6,3 +6,4 @@ export * from "./useStyle";
 export * from "./useLocalRef";
 export * from "./useId";
 export * from "./useLocalMemo";
+export * from "./useLoader";

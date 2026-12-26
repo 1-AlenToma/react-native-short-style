@@ -2,8 +2,6 @@ import { parseSelector } from "../config/CssSelectorParser";
 import cssTranslator, { clearCss } from "../styles/cssTranslator";
 import { IParent, SelectorPart, StyleContextType, IPositionContext } from "../Typse";
 import * as React from "react";
-import { devToolsHandlerContext } from "../theme/ThemeContext";
-
 export const PositionContext = React.createContext<IPositionContext>({ index: 0, parentId: "__0__" })
 
 
@@ -244,8 +242,6 @@ export function useStyled(parentId: string,
         const id = `${parentId}_useStyled`;
         const current = variant ? `${type}.${variant}` : type;
         const classNames = thisParent?.classPath ?? [];
-        const idDev = devToolsHandlerContext.data.isOpened && __DEV__;
-
         React.useEffect(() => {
             return () => clearCss(id);
         })
@@ -276,7 +272,7 @@ export function useStyled(parentId: string,
                     merged = { ...merged, ...st };
                     if (merged.important) important = { ...important, ...cleanStyle(merged.important) };
                     merged = cleanStyle(merged);
-                    if (idDev) {
+                    if (__DEV__) {
                         keySelector = ({ ...keySelector, ...st });
                         if (keySelector.important)
                             keySelectorImportant = { ...keySelectorImportant, ...cleanStyle(keySelector.important) };
@@ -289,16 +285,16 @@ export function useStyled(parentId: string,
                         if (key === "!important") continue;
                         if (typeof value === "string" && value.endsWith("!important")) {
                             important[key] = value.replace(/(\-)?!important/gi, "").trim();
-                            if (idDev)
+                            if (__DEV__)
                                 keySelectorImportant[key] = important[key]
                         } else if (isWholeImportant) {
                             important[key] = value;
-                            if (idDev)
+                            if (__DEV__)
                                 keySelectorImportant[key] = value;
                         } else {
                             if (!(key in important))
                                 merged[key] = value;
-                            if (idDev && !(key in keySelectorImportant))
+                            if (__DEV__ && !(key in keySelectorImportant))
                                 keySelectorImportant[key] = value;
                         }
                     }

@@ -7,6 +7,7 @@ import {
 } from "react-native";
 import { useLocalMemo } from "./useLocalMemo";
 import { newId } from "react-smart-state";
+import { ValidEasingKey } from "../Typse";
 
 export const useAnimate = ({
     y,
@@ -15,12 +16,19 @@ export const useAnimate = ({
     easing,
     delay,
     useNativeDriver = Platform.OS != "web"
-}: any = {}) => {
+}: {
+    y?: number | Animated.Value,
+    x?: number | Animated.Value,
+    speed?: number,
+    easing?: ValidEasingKey,
+    delay?: number,
+    useNativeDriver?: boolean
+} = {}) => {
     const currentValue = React.useRef({
         x: undefined,
         y: undefined
     }).current;
-    const { mem } = useLocalMemo();
+    const { locMem } = useLocalMemo();
     const animate = React.useRef(
         new Animated.ValueXY({
             y: y ?? 0,
@@ -34,7 +42,7 @@ export const useAnimate = ({
         isAnimating: false,
         token: {}
     }).current;
-    const animateY = mem((
+    const animateY = locMem((
         value: any,
         onFinished?: Function,
         sp?: any
@@ -53,9 +61,9 @@ export const useAnimate = ({
             sp == 0 || value == currentValue.y ? 0 : sp,
         );
         currentValue.y = value;
-    })
+    }, speed, useNativeDriver, easing, delay)
 
-    const animateX = mem((
+    const animateX = locMem((
         value: any,
         onFinished?: Function,
         sp?: number
@@ -72,9 +80,9 @@ export const useAnimate = ({
             sp == 0 || value == currentValue.x ? 0 : sp,
         );
         currentValue.x = value;
-    })
+    }, animateY)
 
-    const run = mem((
+    const run = locMem((
         value: number,
         animObject: Animated.Value,
         key: "x" | "y",
@@ -96,13 +104,17 @@ export const useAnimate = ({
             }
 
             animating.isAnimating = true;
+            const resolvedEasing =
+                typeof easing === 'string'
+                    ? Easing[easing]
+                    : easing ?? Easing.linear;
 
             animating[key] = Animated.timing(animObject, {
                 toValue: value,
                 duration: sp ?? speed ?? 300,
-                easing: easing ?? Easing.linear,
-                delay,
-                useNativeDriver: useNativeDriver
+                easing: resolvedEasing,
+                delay: delay,
+                useNativeDriver: useNativeDriver ?? Platform.OS != "web"
             });
 
             animating[key].start(() => {
@@ -116,16 +128,16 @@ export const useAnimate = ({
             animating.isAnimating = false;
             console.error("animObject", e);
         }
-    });
+    }, animateY);
 
 
-    const animateYAsync = mem(async (value: any, onFinished?: Function, sp?: any) => {
+    const animateYAsync = locMem(async (value: any, onFinished?: Function, sp?: any) => {
         animateY(value, onFinished, sp);
-    });
+    }, animateY);
 
-    const animateXAsync = mem(async (value: any, onFinished?: Function, sp?: any) => {
+    const animateXAsync = locMem(async (value: any, onFinished?: Function, sp?: any) => {
         animateX(value, onFinished, sp);
-    });
+    }, animateY);
 
     return {
         animateY,

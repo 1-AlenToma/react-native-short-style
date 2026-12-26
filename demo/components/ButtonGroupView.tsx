@@ -59,12 +59,12 @@ export const ButtonGroupView = () => {
     const state = StateBuilder({
         selectedButtons: [8] as number[]
     }).build();
-    const {mem} = useLocalMemo();
+    const {locMem} = useLocalMemo();
 
 
     return (
         <Block style={{ width: 300, minHeight: 200 }} title='ButtonGroup'>
-            <ButtonGroup onPress={mem((btns) => state.selectedButtons = btns)} 
+            <ButtonGroup onPress={locMem((btns) => state.selectedButtons = btns)} 
             numColumns={2} scrollable={true} 
             isVertical={true} 
             buttons={colors} 

@@ -1,36 +1,30 @@
-const { getDefaultConfig } = require("expo/metro-config");
-const path = require("path");
-const { startDevServer } = require("react-native-short-style-devtools");
+const { getDefaultConfig } = require('expo/metro-config');
+const path = require('path');
 
-const config = getDefaultConfig(__dirname);
+const projectRoot = __dirname;
+const libRoot = path.resolve(projectRoot, '../styled');
 
-// Add the local devtools folder to watchFolders
-config.watchFolders = [
-    path.resolve(__dirname, "../react-native-short-style-devtools")
+const config = getDefaultConfig(projectRoot);
+
+config.watchFolders = [libRoot];
+
+config.resolver.nodeModulesPaths = [
+  path.resolve(projectRoot, 'node_modules'),
 ];
 
-// Ensure Metro resolves symlinks (linked modules)
-config.resolver.extraNodeModules = new Proxy({}, {
-    get: (_, name) => path.join(__dirname, "node_modules", name),
-});
+config.resolver.extraNodeModules = {
+  'react-native-short-style': libRoot,
+  'react': path.resolve(projectRoot, 'node_modules/react'),
+  'react-native': path.resolve(projectRoot, 'node_modules/react-native'),
+  'react-native-web': path.resolve(projectRoot, 'node_modules/react-native-web'),
+};
+
+// Prevent Metro from reading ../styled/node_modules
+config.resolver.blockList = [
+  new RegExp(`${path.resolve(libRoot, 'node_modules').replace(/[/\\]/g, '[/\\\\]')}.*`),
+];
 
 // Add font / ttf extensions
 config.resolver.assetExts.push("ttf", "png", "jpg", "jpeg");
-
-// Only run in Node + dev mode
-if (process.env.NODE_ENV !== "production") {
-    try {
-        const root = path.resolve(
-            __dirname,
-            "./node_modules/react-native-short-style-devtools/dist" 
-        );
-
-        startDevServer({ root });
-        console.log("🌐 DevTools server started from Metro!");
-    } catch (err) {
-        console.error("Failed to start DevTools server:", err);
-    }
-}
-
 
 module.exports = config;

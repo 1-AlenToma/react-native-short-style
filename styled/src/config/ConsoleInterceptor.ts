@@ -1,7 +1,5 @@
 // ConsoleInterceptor.ts
 
-import { devToolsHandlerContext } from "../theme/ThemeContext";
-
 type ConsoleMethod = (...args: any[]) => void;
 
 export class ConsoleInterceptor {
@@ -26,10 +24,7 @@ export class ConsoleInterceptor {
 
             console.log = (...args: any[]) => {
                 try {
-                    this.original.log(...args);
-                    if (isDev && devToolsHandlerContext.data.isOpened)
-                        devToolsHandlerContext.pushItem("LOG", args)
-                    
+                    this.original.log(...args);                    
                 } catch (err) {
                     this.original.error(err);
                 }
@@ -39,8 +34,6 @@ export class ConsoleInterceptor {
             console.info = (...args: any[]) => {
                 try {
                     this.original.info(...args);
-                    if (isDev && devToolsHandlerContext.data.isOpened)
-                        devToolsHandlerContext.pushItem("INFO", args)
                 } catch (err) {
                     this.original.error(err);
                 }
@@ -50,8 +43,6 @@ export class ConsoleInterceptor {
             console.warn = (...args: any[]) => {
                 try {
                     this.original.warn(...args);
-                    if (isDev && devToolsHandlerContext.data.isOpened)
-                        devToolsHandlerContext.pushItem("WARNING", args)
                 } catch (err) {
                     this.original.error(err);
                 }
@@ -62,8 +53,6 @@ export class ConsoleInterceptor {
                 // Always show errors, even in production
                 try {
                     this.original.error(...args);
-                    if (isDev && devToolsHandlerContext.data.isOpened)
-                        devToolsHandlerContext.pushItem("ERROR", args)
                 } catch (err) {
                     this.original.error(err);
                 }

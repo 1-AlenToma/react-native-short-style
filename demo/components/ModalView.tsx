@@ -45,7 +45,7 @@ export const ModalView = () => {
     })
 
     let info = `wi:${Platform.OS == "web" ? "30%" : "80%"}`
-    
+
     return (
         <BlockContainer>
             <Block title="Modal Example">
@@ -81,9 +81,12 @@ export const ModalView = () => {
                 <Modal css="he-80% wi-80% dialogtest" isVisible={state.actionSheet.childVis} onHide={locMem(() => state.actionSheet.childVis = false)}>
                     <Text>this is a test</Text>
                 </Modal>
-                <ActionSheet position={state.actionSheet.position} size={Platform.OS == "web" ? "content" : "50%"} isVisible={state.actionSheet.visible} onHide={locMem(() => state.actionSheet.visible = false)}>
-                    <View css="fl-1 miw-200 wi-100%" ifTrue={()=> state.actionSheet.visible}>
-                        <ScrollView style={locMem({ maxHeight: "100%", minWidth:"100%" })}>
+                <ActionSheet dragHandler="All" position={state.actionSheet.position}
+                    size={Platform.OS == "web" ? "content" : "50%"}
+                    isVisible={state.actionSheet.visible}
+                    onHide={locMem(() => state.actionSheet.visible = false)}>
+                    <View css="fl-1 miw-200 wi-100%" ifTrue={() => state.actionSheet.visible}>
+                        <ScrollView style={locMem({ maxHeight: "100%", minWidth: "100%" })}>
                             {
                                 locMem(["Play", "Share", "Delete", "Favorit", "Cancel"].map(x => (
                                     <TouchableOpacity onPress={async () => {

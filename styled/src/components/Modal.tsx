@@ -14,7 +14,7 @@ import { Portal } from "./Portal";
 
 export const Modal = (props: ModalProps) => {
     const transform = React.useRef<any>({}).current;
-
+   
     const { animate, animateXAsync, animateYAsync } = useAnimate({
         speed: props.speed ?? 200,
         easing: props.easing ?? Easing.bounce
@@ -25,6 +25,7 @@ export const Modal = (props: ModalProps) => {
         animateValue: undefined,
         id: newId()
     })).build();
+   //  globalData.useHook("containerSize");
     const { locMem, locMemo } = useLocalMemo();
     let toggle = async (show: boolean) => {
         if (show && !state.isVisible) {
@@ -67,7 +68,7 @@ export const Modal = (props: ModalProps) => {
                         toggle(false);
                     }, props.disableBlurClick, toggle)} css="_blur zi:1" />
                 <AnimatedView inspectDisplayName="Modal" {...props}
-                    css={locMemo(() => x => x.cls("_modalDefaultStyle zi:2 _modal sh-sm _overflow Modal").joinRight(props.css), props.css)}
+                    css={locMem(x=> x.cls("_modalDefaultStyle zi:2 _modal sh-sm _overflow Modal").joinRight(props.css), props.css)}
                     style={locMem([...style,
                     {
                         transform: transform.scale ? [transform] : undefined,
@@ -90,3 +91,4 @@ export const Modal = (props: ModalProps) => {
             </View>
         </Portal>);
 }
+

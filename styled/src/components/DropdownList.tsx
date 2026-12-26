@@ -1,7 +1,7 @@
 import * as React from "react";
 import { TouchableOpacity, View, Text, TextInput } from "./ReactNativeComponents";
 import StateBuilder from "../States";
-import { ifSelector, optionalStyle, setRef } from "../config";
+import { optionalStyle, setRef } from "../config";
 import { DropdownItem, DropdownListProps, DropdownRefItem, Size } from "../Typse";
 import { Modal } from "./Modal";
 import { ActionSheet } from "./ActionSheet";
@@ -68,26 +68,28 @@ export const DropdownList = React.forwardRef<DropdownRefItem, DropdownListProps>
 
 
     const Component = locMem(mode == "Modal" ? Modal : mode == "ActionSheet" ? ActionSheet : TabView, mode);
-    const selectedText = props.items.find(x => x.value == state.selectedValue)?.label;
-    let componentsProps: any = { lazyLoading: props.lazyLoading, css: `he:${props.size ?? "50%"} DropDownListItems`, addCloser: true, size: props.size ?? "50%", isVisible: state.visible, onHide: () => state.visible = false }
-    if (mode == "Fold") {
-        componentsProps = {
-        }
-    }
+    const selectedText = locMemo(() => props.items.find(x => x.value == state.selectedValue)?.label, state.selectedValue, props.items);
+    let componentsProps: any = locMemo(() => mode == "Fold" ? {} : ({
+        dragHandler: props.dragHandler,
+        lazyLoading: props.lazyLoading,
+        css: `he:${props.size ?? "50%"} DropDownListItems`,
+        addCloser: true,
+        size: props.size ?? "50%",
+        isVisible: state.visible,
+        onHide: () => state.visible = false
+    }), props.dragHandler, props.lazyLoading, props.size, state.visible, mode)
 
     const Container: any = mode == "Fold" ? TabBar : React.Fragment;
     const Selector = mode == "Fold" ? TabView : React.Fragment;
-    const containerProps = locMem(mode == "Fold" ? {
+    const containerProps = locMemo(() => (mode == "Fold" ? {
         disableScrolling: true,
         onTabChange: (index) => state.index = index,
         style: { flex: null, flexBasis: state.index == 1 ? undefined : 38 },
         selectedTabIndex: state.visible ? 1 : 0,
         css: props.css
-    } : {}, mode, props.css, state.visible, state.index);
+    } : {}), mode, props.css, state.visible, state.index);
 
 
-    if (ifSelector(props.ifTrue) == false)
-        return null;
     return (
         <Container {...containerProps}>
             <Selector>

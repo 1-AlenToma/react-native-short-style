@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from "./ReactNativeComponents";
 import { Size, ToolTipProps, ToolTipRef } from "../Typse";
 import { globalData, InternalThemeContext } from "../theme/ThemeContext";
 import StateBuilder from "../States";
-import { ifSelector, newId, optionalStyle, setRef } from "../config";
+import { newId, optionalStyle, setRef } from "../config";
 import { Blur } from "./Blur";
 import { ReadyView } from "./ReadyView";
 import { Platform } from "react-native";
@@ -11,8 +11,6 @@ import { Portal } from "./Portal";
 import { useLocalMemo } from "../hooks";
 
 export const ToolTip = React.forwardRef<ToolTipRef, ToolTipProps>((props, ref) => {
-
-    const context = React.useContext(InternalThemeContext);
     globalData.useHook("window")
     const state = StateBuilder(() => ({
         visible: false,
@@ -77,8 +75,6 @@ export const ToolTip = React.forwardRef<ToolTipRef, ToolTipProps>((props, ref) =
 
     }
 
-    if (ifSelector(props.ifTrue) == false)
-        return null;
     const style =locMem(optionalStyle(props.containerStyle), props.containerStyle);
     return (
         <TouchableOpacity onLayout={setPostion} ref={locMem(c => {

@@ -12,7 +12,6 @@ import { View, AnimatedView, Text, TouchableOpacity, ScrollView } from "./ReactN
 import {
     ifSelector,
     optionalStyle,
-    newId
 } from "../config";
 import { useAnimate, useLocalMemo, useTimer } from "../hooks";
 
@@ -50,7 +49,7 @@ const TabBarMenu = ({ children }: { children: MenuChildren[] }) => {
     const { locMem, locMemo, mem, memo } = useLocalMemo();
 
     let menuItems = children.filter(
-        x => ifSelector(x.props.ifTrue) !== false
+        x => x && ifSelector(x.props.ifTrue) !== false
     );
 
     const state = StateBuilder({
@@ -228,9 +227,9 @@ export const TabBar = (props: TabBarProps) => {
     const children = locMemo(() => (Array.isArray(props.children) ? props.children : [props.children]).filter(x => x && x.props), props.children);
     const cLength = children.length;
     const visibleChildren = children.filter(
-        x => ifSelector(x.props.ifTrue) !== false && (x.props.title || x.props.icon)
+        x => x && ifSelector(x.props.ifTrue) !== false && (x.props.title || x.props.icon)
     );
-    const { animate, animateXAsync, currentValue } = useAnimate({ easing: Easing.out(Easing.cubic) });
+    const { animate, animateXAsync, currentValue, animating } = useAnimate({ easing: Easing.out(Easing.cubic) });
     const menuAnimation = useAnimate({ easing: Easing.out(Easing.cubic) });
     const temp = {};
     temp[props.selectedTabIndex ?? 0] = true;
@@ -249,7 +248,7 @@ export const TabBar = (props: TabBarProps) => {
         }
 
     })).ignore("refItem").build();
-    const resizeTimer = useTimer(100);
+    const resizeTimer = useTimer(10);
     const getWidth = locMem((index: number) => {
         let v = index * (state.screenWidth ?? 0);
         if (isNaN(v)) return 0;
@@ -284,7 +283,7 @@ export const TabBar = (props: TabBarProps) => {
                 speed
             );
 
-        animateXAsync(value, fn, speed);
+        animateXAsync(value, fn, animating.isAnimating ? 0 : speed);
     })
 
     const animateLeft = locMem(async (index: number) => {
@@ -306,7 +305,8 @@ export const TabBar = (props: TabBarProps) => {
 
     const getView = locMem((index, view) => {
         if (props.lazyLoading && !state.refItem.loadedViews[index])
-            return (<Loader loading={true} text={props.loadingText} />)
+            if (props.lazyLoadingUnloadedView === "LoadingScreen")
+                return props.lazyLoadingUnloadedView === "LoadingScreen" ? (<Loader loading={true} text={props.loadingText} />) : null;
         return view;
     }, props.lazyLoading, props.loadingText)
 
@@ -370,60 +370,59 @@ export const TabBar = (props: TabBarProps) => {
             globalData.activePan = false;
             state.refItem.handled = true;
         };
-        state.refItem.panResponse =
-            PanResponder.create({
-                onMoveShouldSetPanResponderCapture: (evt, gestureState) => {
-                    return (Platform.OS === 'web' ? gestureState.numberActiveTouches > 0 : false) && gestureState.dx != 0;
-                },
-                onMoveShouldSetPanResponder: (evt, gestureState) => {
-                    if (props.disableSwipe || (props.onSwipe && props.onSwipe() == false))
-                        return false;
-                    const { dx, dy } = gestureState;
-                    let lng = 20;
-                    // context.panEnabled &&
-                    return globalData.panEnabled && (visibleChildren.length > 1 && (dx > lng || dx < -lng));
-                },
-                onPanResponderGrant: (e, gestureState) => {
-                    state.refItem.startValue = gestureState.dx;
-                    state.refItem.handled = false;
-                    globalData.activePan = true;
-                    let x1 = state.refItem.interpolate.find(x => x.index == state.index)?.value;
-                    let x2 = state.refItem.menuInterpolate[state.index];
-                    if (!isNaN(x1))
-                        animate.x.setValue(x1);
-                    if (!isNaN(x2))
-                        menuAnimation.animate.x.setValue(x2);
-                    animate.extractOffset();
-                    menuAnimation.animate.extractOffset();
-                    return true;
-                },
-                onPanResponderTerminationRequest: (
-                    ev,
-                    gus
-                ) => {
-                    // onRelease(ev, gus);
-                    return true;
-                },
-                onPanResponderTerminate: onRelease,
-                onPanResponderMove: (event, gestureState) => {
-                    let newValue = gestureState.dx;
-                    let diff = newValue - state.refItem.startValue;
-                    let isng = diff < 0;
+        state.refItem.panResponse = PanResponder.create({
+            onMoveShouldSetPanResponderCapture: (evt, gestureState) => {
+                return (Platform.OS === 'web' ? gestureState.numberActiveTouches > 0 : false) && gestureState.dx != 0;
+            },
+            onMoveShouldSetPanResponder: (evt, gestureState) => {
+                if (props.disableSwipe || (props.onSwipe && props.onSwipe() == false))
+                    return false;
+                const { dx, dy } = gestureState;
+                let lng = 20;
+                // context.panEnabled &&
+                return globalData.panEnabled && (visibleChildren.length > 1 && (dx > lng || dx < -lng));
+            },
+            onPanResponderGrant: (e, gestureState) => {
+                state.refItem.startValue = gestureState.dx;
+                state.refItem.handled = false;
+                globalData.activePan = true;
+                let x1 = state.refItem.interpolate.find(x => x.index == state.index)?.value;
+                let x2 = state.refItem.menuInterpolate[state.index];
+                if (!isNaN(x1))
+                    animate.x.setValue(x1);
+                if (!isNaN(x2))
+                    menuAnimation.animate.x.setValue(x2);
+                animate.extractOffset();
+                menuAnimation.animate.extractOffset();
+                return true;
+            },
+            onPanResponderTerminationRequest: (
+                ev,
+                gus
+            ) => {
+                // onRelease(ev, gus);
+                return true;
+            },
+            onPanResponderTerminate: onRelease,
+            onPanResponderMove: (event, gestureState) => {
+                let newValue = gestureState.dx;
+                let diff = newValue - state.refItem.startValue;
+                let isng = diff < 0;
 
-                    diff = Math.abs(diff) / children.length;
-                    diff = Math.min(diff, state.refItem.menuItemWidth);
+                diff = Math.abs(diff) / children.length;
+                diff = Math.min(diff, state.refItem.menuItemWidth);
 
-                    animate.x.setValue(state.refItem.startValue + newValue)
+                animate.x.setValue(state.refItem.startValue + newValue)
 
-                    menuAnimation.animate.setValue({
-                        x: isng ? diff : -diff,
-                        y: 0
-                    });
-                    //  menuAnimate.animate.extractOffset();
-                },
-                onPanResponderEnd: onRelease,
-                onPanResponderRelease: onRelease
-            });
+                menuAnimation.animate.setValue({
+                    x: isng ? diff : -diff,
+                    y: 0
+                });
+                //  menuAnimate.animate.extractOffset();
+            },
+            onPanResponderEnd: onRelease,
+            onPanResponderRelease: onRelease
+        });
     }, tAnimate, state.screenWidth);
     assign();
 
@@ -480,9 +479,8 @@ export const TabBar = (props: TabBarProps) => {
                 if (state.screenWidth == nativeEvent.layout.width)
                     return;
                 state.screenWidth = nativeEvent.layout.width;
-                resizeTimer(() => {
-                    windowChanged();
-                });
+                tAnimate(state.index)
+ 
             }, windowChanged)} css={locMem(x => x.cls("_tabBar").joinRight(props.css), props.css)} style={props.style}>
             {position === "Top" ? (
                 tabMenu

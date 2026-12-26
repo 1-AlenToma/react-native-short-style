@@ -10,7 +10,7 @@ export const Button = (props: ButtonProps) => {
     const disabled = ifSelector(props.disabled);
     const timer = useTimer(props.whilePressedDelay ?? 300);
     const pressableProps = { ...props };
-    const { locMem, locMemo } = useLocalMemo();
+    const { locMem } = useLocalMemo();
     const onPress = locMem((event: any) => {
         timer.clear();
         event.preventDefault();
@@ -58,10 +58,10 @@ export const Button = (props: ButtonProps) => {
 
     return (
         <TouchableOpacity inspectDisplayName={"Button"} {...pressableProps}
-            onMouseLeave={onMouseLeave} onMouseEnter={onMouseEnter} 
-            css={locMemo(()=> x => x.cls(shadow, "_button button").joinRight(props.css).if(disabled, x => x.cls("disabled")), props.css, shadow, disabled)}>
+            onMouseLeave={onMouseLeave} onMouseEnter={onMouseEnter}
+            css={locMem(x => x.cls(shadow, "_button button").joinRight(props.css).if(disabled, x => x.cls("disabled")), props.css, shadow, disabled)}>
             {props.icon}
-            {props.text != undefined && (typeof props.text == "string" ? <Text css={locMemo(()=> x => x.cls("fos-xs").joinRight(props.textCss), props.textCss)}>{props.text}</Text> : props.text)}
+            {props.text != undefined && (typeof props.text == "string" ? <Text css={locMem(x => x.cls("fos-xs").joinRight(props.textCss), props.textCss)}>{props.text}</Text> : props.text)}
         </TouchableOpacity>
     )
 

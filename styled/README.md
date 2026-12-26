@@ -9,7 +9,7 @@ So like CSS you could have selectors like container > Button Text[children*='sub
 `react-native-short-style` parse all `NestedStyleSheet`, `CSSStyleSheet` at build time. 
 that is why you will need to add `react-native-short-style/babel-style-transformer` plugins to your `build.config.js`
 here is an example with expo.
-note: this is only applicable for version >`1.3.3`
+note: this is only applicable for version > `1.3.3`
 
 from ver:1.4.1 `ifTrue prop` will be transformed to. so the component will not render until `ifTrue` is not `false` `if present`.
 
@@ -59,7 +59,7 @@ App using react-native-short-style
 Working Web Demo
 [react-native-short-style](https://1-alentoma.github.io/react-native-short-style/)
 
-additinally you could also simplify your styles like instead of background, simple do bac-red .box fl-1 op:0.5 and so on, box is a class that exist in your stylesheet.
+Additinally you could also simplify your styles like instead of background, simple do bac-red .box fl-1 op:0.5 and so on, box is a class that exist in your stylesheet.
 
 If you see below, you also have predefines components like Modal, ActionSheet, Tabs and AlertDialog etc that you could use. See demo for more info
 
@@ -143,32 +143,4 @@ const userDefined =NestedStyleSheet.create({
 
 For to know how to use the themes for the above code, Visit [ThemeMatrix](https://github.com/1-AlenToma/react-native-short-style/blob/main/docs/themeMatrix.md)
 
-
-## Devtools
-
-For enabling devTools, edit `metro.config.js`
-Note: this is not perfect yet, use rn devtools is better as for now.
-```js
-const { startDevServer } = require("react-native-short-style-devtools");
-
-// Only run in Node + dev mode
-if (process.env.NODE_ENV !== "production") {
-    try {
-        const root = path.resolve(
-            __dirname,
-            "./node_modules/react-native-short-style-devtools/dist" 
-        );
-
-        startDevServer({ root });
-        console.log("🌐 DevTools server started from Metro!");
-    } catch (err) {
-        console.error("Failed to start DevTools server:", err);
-    }
-}
-
-lastly assign localIp to ThemeContainer.
-localIp could be found in cmd => ipconfig
-```
-
 Note: some components is using settings for @expo/vector-icons 15 like FormGroup info icons, so if used below the current version then assign your own icons for ex infoIcon props
-

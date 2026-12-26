@@ -15,17 +15,13 @@ import { Portal } from "./Portal";
 
 export const Fab = (props: FabProps) => {
     const { animateY, animate, currentValue } = useAnimate();
-
+    globalData.useHook("window").on(x => props.follow == "Window");
     const state = StateBuilder(() => ({
         visible: false,
         id: newId(),
         size: undefined as Size | undefined
     })).ignore("size").build();
     const { locMem } = useLocalMemo();
-    if (props.follow == "Window")
-        globalData.useHook("window");
-
-
     const animateState = () => {
         let value = state.visible ? 1 : 0;
         if (currentValue.y == value)

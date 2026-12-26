@@ -67,7 +67,7 @@ export const ButtonGroup = (props: ButtonGroupProps) => {
     if (numColumns === 0)
         numColumns = 1;
     return (
-        <View ifTrue={props.ifTrue} css={locMemo(()=> x => x.cls("_buttonGroup", "ButtonGroup").joinRight(props.css), props.css)} style={props.style}>
+        <View ifTrue={props.ifTrue} css={locMem(x => x.cls("_buttonGroup", "ButtonGroup").joinRight(props.css), props.css)} style={props.style}>
             {props.scrollable ? (
                 <VirtualScroller
                     {...cProps}
@@ -82,7 +82,7 @@ export const ButtonGroup = (props: ButtonGroupProps) => {
                     updateOn={locMem([...state.selectedIndex, ...(props.updateOn ?? [])], props.selectedIndex, props.updateOn)}
                 />
             ) : (<View {...cProps}>
-                <View style={props.style} css={locMemo(() => x => x.cls("_buttonGroupCenter").if(props.isVertical, c => c.flD("column"), c => c.flD("row")).joinRight(props.css), props.isVertical, props.css)}>
+                <View style={props.style} css={locMem(x => x.cls("_buttonGroupCenter").if(props.isVertical, c => c.flD("column"), c => c.flD("row")).joinRight(props.css), props.isVertical, props.css)}>
                     {
                         props.buttons.map((x, index) => getItem(x, index))
                     }

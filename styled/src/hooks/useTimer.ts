@@ -13,6 +13,5 @@ export const useTimer = (ms: number) => {
     }, [])
     const func = create as any as (((func: Function, mss?: number) => void) & { clear: () => void });
 
-
     return func;
 };

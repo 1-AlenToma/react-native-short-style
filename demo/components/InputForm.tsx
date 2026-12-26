@@ -257,44 +257,45 @@ export const InputForm = () => {
         checkBoxes: [true, false],
         selectedValue: countries[countries.length - 100].value // Default to the last country
     }).build();
-    const { mem } = useLocalMemo();
+    const { locMem } = useLocalMemo();
     return (
         <FormGroup formStyle="Headless" labelPosition="Top" title='User-Form'>
-            <FormItem title="FullName" icon={mem({ type: "AntDesign", name: "user" })}>
-                <TextInput onChangeText={mem(txt => console.log(txt))} />
+            <FormItem title="FullName" icon={locMem({ type: "AntDesign", name: "user" })}>
+                <TextInput onChangeText={locMem(txt => console.log(txt))} />
             </FormItem>
-            <FormItem title="UserName" icon={mem({ type: "AntDesign", name: "user" })}>
+            <FormItem title="UserName" icon={locMem({ type: "AntDesign", name: "user" })}>
                 <TextInput css="fl:1" />
             </FormItem>
-            <FormItem title="Passowrd" info="Passowrd must at least containes one upper char" icon={mem({ type: "AntDesign", name: "lock" })}>
+            <FormItem title="Passowrd" info="Passowrd must at least containes one upper char" icon={locMem({ type: "AntDesign", name: "lock" })}>
                 <TextInput css="fl:1" />
             </FormItem>
-            <FormItem title="Country" info="Select where you are from" icon={mem({ type: "AntDesign", name: "flag" })}>
+            <FormItem title="Country" info="Select where you are from" icon={locMem({ type: "AntDesign", name: "flag" })}>
                 <DropdownList
-                    itemSize={mem({ size: 35, overscanCount: 100 })}
+                    dragHandler={"All"}
+                    itemSize={locMem({ size: 35, overscanCount: 100 })}
                     numColumns={undefined}
                     mode="ActionSheet"
                     enableSearch={true}
                     css="wi:100%"
                     lazyLoading={true}
                     selectedValue={state.selectedValue}
-                    onSelect={mem((value) => {
+                    onSelect={locMem((value) => {
                         state.selectedValue = value.value
                     })}
                     items={countries} />
             </FormItem>
-            <FormItem title="Stay logged in" info="Passowrd must at least containes one upper char" icon={mem({ type: "AntDesign", name: "lock" })}>
+            <FormItem title="Stay logged in" info="Passowrd must at least containes one upper char" icon={locMem({ type: "AntDesign", name: "lock" })}>
                 <CheckBox checked checkBoxType="CheckBox"></CheckBox>
             </FormItem>
-            <FormItem title="Stay logged in" info="Passowrd must at least containes one upper char" icon={mem({ type: "AntDesign", name: "lock" })}>
+            <FormItem title="Stay logged in" info="Passowrd must at least containes one upper char" icon={locMem({ type: "AntDesign", name: "lock" })}>
                 <CheckBox checked checkBoxType="Switch"></CheckBox>
             </FormItem>
             <FormItem title="is User">
-                <CheckBoxList labelPostion="Left" css={"wi:100% ali:flex-end"} onChange={mem((changes) => {
+                <CheckBoxList labelPostion="Left" css={"wi:100% ali:flex-end"} onChange={locMem((changes) => {
                     state.checkBoxes = changes.map(x => x.checked)
                 })} checkBoxType="RadioButton" selectionType="Radio">
                     {
-                        mem(state.checkBoxes.map((x, i) => (
+                        locMem(state.checkBoxes.map((x, i) => (
                             <CheckBox key={i} label={i == 0 ? "Yes" : "No"} checked={x} />
                         )), state.checkBoxes)
                     }
