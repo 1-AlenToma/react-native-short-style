@@ -1,5 +1,4 @@
 import * as React from "react";
-
 type ILocalMemo = {
   memKey<T extends Object | Function>(key: string, fn: T, ...deps: any[]): T;
   memoKey<T>(key: string, fn: () => T, ...deps: any[]): T;
@@ -7,6 +6,25 @@ type ILocalMemo = {
   mem<T extends Object | Function>(fn: T, ...deps: any[]): T;
   locMem<T extends Object | Function>(fn: T, ...deps: any[]): T;
   locMemo<T>(fn: () => T, ...deps: any[]): T;
+  propsHolder<
+    T extends Record<string, (props: P, ...args: any[]) => any>,
+    P extends object
+  >(
+    item: T,
+    props: P
+  ): {
+    execute: <K extends keyof T>(
+      methodName: K,
+      ...args: T[K] extends (props: P, ...rest: infer A) => any ? A : never
+    ) => T[K] extends (...args: any[]) => infer R ? R : never;
+    refProps: P;
+
+    executeAsync: <K extends keyof T>(
+      methodName: K,
+      ...args: T[K] extends (props: P, ...rest: infer A) => any ? A : never
+    ) => Promise<T[K] extends (...args: any[]) => infer R ? R : never>;
+  }
+
 };
 
 class LocalMemory {
@@ -14,7 +32,7 @@ class LocalMemory {
   private cashKeys: Record<string, { value: any; deps: any[]; baseDeps: any[] }> = {};
   private baseDeps: any[] = [];
   index: number = 0;
-  readonly funcs: ILocalMemo;
+  readonly funcs: ILocalMemo & LocalMemory;
 
   constructor() {
     // Bind once in constructor instead of creating 6 new bound functions on every render!
@@ -23,9 +41,9 @@ class LocalMemory {
       memo: this.memo.bind(this),
       memKey: this.memKey.bind(this),
       memoKey: this.memoKey.bind(this),
-      locMem: this.memKey.bind(this) as unknown as typeof this.mem,
-      locMemo: this.memoKey.bind(this) as unknown as typeof this.memo,
-    };
+      locMem: this.memKey.bind(this) as any,
+      locMemo: this.memoKey.bind(this) as any
+    } as any;
   }
 
   sync(baseDeps: any[]) {

@@ -44,13 +44,13 @@ export const Button = (props: ButtonProps) => {
     }
     const onMouseEnter = locMem((event: any) => {
         if (Platform.OS == "web" || Platform.OS == "windows" || Platform.OS == "macos")
-            setShadow("sh-md")
+            setShadow(".sh-md")
         props.onMouseEnter?.(event)
     }, props.onMouseEnter, shadow);
 
     const onMouseLeave = locMem((event: any) => {
         if (Platform.OS == "web" || Platform.OS == "windows" || Platform.OS == "macos")
-            setShadow("sh-sm");
+            setShadow(".sh-sm");
         props.onMouseLeave?.(event);
     }, props.onMouseLeave, shadow);
 

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { BlurProps } from "../Typse";
 import { AnimatedTouchableOpacity, AnimatedView } from "./ReactNativeComponents";
-import { useLocalMemo } from "../hooks";
+import { useLocalMemo } from "../hooks/useLocalMemo";
 
 export const Blur = (props: BlurProps) => {
     let hProps = { ...props };

@@ -1,5 +1,6 @@
 import * as ReactNative from "react-native";
 import { CSSStyle, CSSStyleSheetStyle } from "./CSSStyle";
+import { internalTranslation, tryFunc } from "./csstranslateFuncs"
 
 type NamedStyles<T> = { [P in keyof T]: ReactNative.ViewStyle | ReactNative.TextStyle | ReactNative.ImageStyle | string | ((x: CSSStyleSheetStyle) => CSSStyle) };
 
@@ -9,18 +10,6 @@ const validKeys = (key: string) => {
 
   if (key.startsWith("#"))
     console.warn(`style key(${key}) cannot start with ${key[0]}`);
-}
-
-export const tryFunc = (value: any, toStr?: boolean) => {
-  try {
-    value = value(new CSSStyleSheetStyle()) as any;
-    if (toStr && value)
-      return value.toString().trim();
-    return value;
-  } catch {
-    console.warn("its ok, failed to parse", value.toString());
-    return value
-  }
 }
 
 class NestedStyleSheet {
@@ -68,6 +57,12 @@ class NestedStyleSheet {
       }
     }
 
+    for (let k in oItem) {
+      let value = oItem[k];
+      if (value && typeof value === "string")
+        oItem[k] = internalTranslation(value, k);
+    }
+    //console.log("parsed nestedStyleSheet", oItem)
     return oItem;
   }
 };

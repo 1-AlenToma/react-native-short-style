@@ -43,7 +43,7 @@ export const PlatformStyleSheet = () => {
         "_sliderButton>*:eq(0)": c => c.maR(0).maL(0),
         _modalClose: x => x.cls("_abc").he(30).wi(30).ri(4).to(4).zI(3).alI("flex-end").baC(".co-transparent"),
         _modal: x => x.wi("50%"),
-        _toast: x => x.zI(1).maW("80%").boR(".bor-sm").boC(".co-gray400").cls("_overflow _abc sh-sm").pa(5).maW("80%").miH(30),
+        _toast: x => x.zI(1).maW("80%").boR(".bor-sm").boC(".co-gray400").join("._overflow ._abc .sh-sm").pa(5).maW("80%").miH(30),
         _toastProgressView: "_abc bo:0 le:0 he:5 zi:2",
         // Style for its child at position 0
         "_toast>View:eq-of-type(0)": x => x.fl(1).fillView().flD("row").cls("_center").baC(".co-transparent").importantValue(),
@@ -80,7 +80,7 @@ export const PlatformStyleSheet = () => {
         "_sliderButton>*:eq(0)": c => c.maR(5).maL(0),
         _modalClose: x => x.cls("_abc").he(30).wi(30).ri(4).to(4).zI(3).alI("flex-end").baC(".co-transparent"),
         _modal: x => x.wi("80%"),
-        _toast: x => x.zI(1).wi("80%").maW("80%").boR(".bor-sm").boC(".co-gray400").cls("_overflow _abc sh-sm").pa(5).maW("80%").miH(30),
+        _toast: x => x.zI(1).wi("80%").maW("80%").boR(".bor-sm").boC(".co-gray400").cls("._overflow ._abc .sh-sm").pa(5).maW("80%").miH(30),
         _toastProgressView: "_abc bo:0 he:8 zi:2 wi:105%",
         // Style for its child at position 0
         "_toast>View:eq-of-type(0)": x => x.fl(1).fillView().flD("row").cls("_center").baC("transparent").importantValue(),

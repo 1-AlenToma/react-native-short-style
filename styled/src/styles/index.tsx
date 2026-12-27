@@ -12,7 +12,9 @@ import NestedStyleSheet from "./NestedStyleSheet";
 import CssStyleSheet from "./CssStyleSheet";
 import cssTranslator, { clearCss } from "./cssTranslator";
 import { IParent } from "../Typse";
-import { useStyled, PositionContext, useLocalRef, useTimer, useLocalMemo } from "../hooks";
+import {useStyled, PositionContext} from "../hooks/useStyle";
+import {useLocalRef} from "../hooks/useLocalRef";
+import {useLocalMemo} from "../hooks/useLocalMemo";
 
 export class CMBuilder {
     __name: string;
@@ -182,7 +184,7 @@ export class CMBuilder {
         const mappedChildren = cloneChild(childrenArray)
         componentParent.total = context.parent?.total ?? childTotal
 
-        const [_styles, keySelectors] = useStyled(
+        const [_styles] = useStyled(
             id,
             context,
             this.__name,
@@ -220,13 +222,6 @@ export class CMBuilder {
         if (isTextWeb && globalData.activePan) {
             styles.push({ userSelect: "none" });
         }
-
-
-        useEffect(() => {
-            return () => {
-                clearCss(id);
-            }
-        }, [])
 
         if (ifTrue == false)
             return null;

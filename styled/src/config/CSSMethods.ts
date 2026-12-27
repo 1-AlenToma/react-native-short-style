@@ -136,11 +136,11 @@ export const ValueIdentity = {
         return cleanedCss.replace(/(?:^|\s)(?!\w+[:\-]-?\d+(?:\.\d+)?)(\S+)/g, "").trim();
 
     },
-    splitCss: (css: string) => {
+    splitCss: (css: string, tryonly?: boolean) => {
         if (!css || typeof css !== "string") return [];
 
         const cacheKey = `${css}_splitCss_Result`;
-        if (getGlobalContext().tStorage.has(cacheKey)) {
+        if (!tryonly && getGlobalContext().tStorage.has(cacheKey)) {
             return getGlobalContext().tStorage.get(cacheKey);
         }
 
@@ -173,7 +173,8 @@ export const ValueIdentity = {
         if (current) {
             result.push(current);
         }
-        getGlobalContext().tStorage.set(cacheKey, result);
+        if (!tryonly)
+            getGlobalContext().tStorage.set(cacheKey, result);
         return result;
     },
     getClasses: (css: string, globalStyle?: any, itemIndex?: number) => {

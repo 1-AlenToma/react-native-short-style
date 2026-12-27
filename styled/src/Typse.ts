@@ -13,6 +13,20 @@ interface NodeProps extends Record<string, any> {
     style?: any;
 }
 
+export type MethodsRecord<P> = {
+    [key: string]: (latestProps: P) => any | Promise<any>;
+}
+
+export type Prettify<T> = { [K in keyof T]: T[K] } & {};
+
+export type Generic<K extends string, V = any> = Prettify<
+  {
+    [P in K as P extends `${string}?` ? never : P]: V;
+  } & {
+    [P in K as P extends `${infer Key}?` ? Key : never]?: V;
+  }
+>;
+
 
 export type TextOrNode<T> = T | (string & {})
 
@@ -261,11 +275,13 @@ export type ModalProps = {
     easing?: ValidEasingKey;
 }
 
-export type ActionSheetProps = Omit<ModalProps, "animationStyle"> & {
+export type ActionSheetProps = Omit<ModalProps, "animationStyle" | "header" | "headerContainerStyle"> & {
     size: Percentage | "content";
     lazyLoading?: boolean;
     //** this is calculated based on size default 40% */
     closeThreshold?: Percentage;
+    handleStyle?: GenericCSS<ViewStyle, CSS_String>;
+    handleButtonStyle?: GenericCSS<ViewStyle, CSS_String>;
     position?: "Bottom" | "Top" | "Left" | "Right";
     dragHandler?: "Header" | "All" // default is header
 }
@@ -359,21 +375,25 @@ export type TabItemProps = StyledProps & {
 export type TabBarProps = StyledProps & {
     children: MenuChildren | MenuChildren[];
     lazyLoading?: boolean;
-    lazyLoadingUnloadedView?:  "LoadingScreen" | React.ReactElement;
+    lazyLoadingEmptyView?: React.ReactElement;
     loadingText?: string | React.ReactNode;
     selectedTabIndex?: number;
     position?: "Top" | "Bottom";
+    closeThreshold?: Percentage;
     onTabChange?: (index: number) => void;
     disableScrolling?: boolean;
     footer?: React.ReactNode;
     disableSwipe?: boolean;
     onSwipe?: () => boolean;
+    contentStyle?: ViewStyle,
+    containerViewStyle?: GenericCSS<ViewStyle, CSS_String>,
     header?: {
         style?: GenericCSS<ViewStyle, CSS_String>;
         textStyle?: GenericCSS<TextStyle, CSS_String>;
         selectedStyle?: GenericCSS<ViewStyle, CSS_String>;
         selectedTextStyle?: GenericCSS<TextStyle, CSS_String>;
         selectedIconStyle?: GenericCSS<ViewStyle, CSS_String, ImageStyle, TextStyle, ImageStyle>;
+        menuItemStyle?: GenericCSS<ViewStyle, CSS_String>;
         overlayStyle?: {
             container?: GenericCSS<ViewStyle, CSS_String>;
             content?: GenericCSS<ViewStyle, CSS_String>;

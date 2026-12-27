@@ -1,7 +1,7 @@
 import { Storage, TStorage } from "../config/Storage";
 import { StylesAttributes, ShortCSS } from "./validStyles";
 import { ValueIdentity } from "../config/CSSMethods";
-import { tryFunc } from "./NestedStyleSheet"
+import { tryFunc, checkNumber, checkObject, cleanKey, serilizeCssStyle, hasKeys } from "./csstranslateFuncs"
 
 let styleKeys = [...StylesAttributes]
 
@@ -59,46 +59,8 @@ const buildShortCss = () => {
 };
 
 
-const checkNumber = (value: string): any => {
-  if (/^(-?)((\d)|((\d)?\.\d))+$/.test(value)) {
-    return parseFloat(value);
-
-  }
-  return value;
-};
-
-const checkObject = (value: string) => {
-  try {
-    if (typeof value == "string" && /\{|\}|\[|\]/g.test(value)) {
-      return eval(value);
-    }
-  } catch (e) { }
-  return value;
-};
-
-const cleanKey = (k: string) => {
-  return (k ?? "").indexOf(".") != -1 ? k.substring(1) : k;
-}
-export const serilizeCssStyle = (...styles: any[]) => {
-  let sItem = {};
-  let fn = (s: any) => {
-    if (typeof s == "function")
-      return tryFunc(s, true);
-    return s;
-  };
-  for (let style of styles) {
-    for (let k in style ?? {}) {
-      let ck = cleanKey(k);
-      sItem[ck] = fn(style[k]);
-      if (typeof style[k] == "function")
-        style[k] = sItem[ck];
-    }
-  }
-  return sItem;
-};
-
-export const clearCss = (id: string) => {
-  Storage.delete(id)
+export const clearCss = (...ids: string[]) => {
+  ids.forEach(id => Storage.delete(id))
 }
 
 export const clearAll = () => {
@@ -106,92 +68,219 @@ export const clearAll = () => {
 }
 
 
+type TranslatedStyle = Record<string, any> & { important?: Record<string, any> };
+
+const cloneResult = (entry: TranslatedStyle): TranslatedStyle => ({
+  ...entry,
+  important: { ...entry.important },
+});
+
+
+const resolveFuncClass = (style: any, CSS: Record<string, any>) => {
+  if (style && typeof style === "function") {
+    style = tryFunc(style, true);
+    if (style && typeof style === "string")
+      style = css_translator(style, CSS);
+    console.error("found a func class")
+  }
+
+  return style;
+}
+
+const resolveClassStyle = (token: string, CSS: Record<string, any>, commingForm: "CssTranslator" | "internalTranslation" | "userStyle") => {
+  const cleanName = ValueIdentity.isClass(token) ? token.trim().substring(1) : token?.trim();
+  let style = CSS[cleanName] ?? CSS[cleanName.toLowerCase()];
+
+  return resolveFuncClass(style, CSS);
+};
+
+const copyStyleProps = (
+  source: Record<string, any>,
+  target: Record<string, any>
+) => {
+  for (const key of Object.keys(source)) {
+    // Skip numeric indices (e.g., "0", "1") from CSSStyleDeclaration
+    if (!Number.isNaN(Number(key)) || key === "hasCls") continue;
+
+    const value = source[key];
+    // Skip functions/methods on CSSStyleDeclaration (like getPropertyValue)
+    if (typeof value !== "function") {
+      target[key] = value;
+    }
+  }
+};
+
+export const resolveCls = (
+  style: Record<string, any>,
+  CSS: Record<string, any>,
+  commingForm: "CssTranslator" | "internalTranslation" | "userStyle"
+): Record<string, any> => {
+  if (!style || typeof style !== "object") {
+    return style;
+  }
+
+
+
+  var parsedStyle: Record<string, any> = {};
+  const mergedImportant: Record<string, any> = {};
+
+  const parseLevel = (
+    current: Record<string, any>,
+    target: Record<string, any>
+  ) => {
+    for (const key in current) {
+      if (!Number.isNaN(Number(key))) continue;
+      let value = current[key];
+      if (typeof value === "function") {
+        value = resolveFuncClass(value, CSS);
+
+      }
+      if (key === "!important")
+        continue;
+      if (key === "important" && value && typeof value === "object") {
+        // Redirect all nested 'important' levels into the single mergedImportant object
+        parseLevel(value, mergedImportant);
+      } else if (current.hasCls && value === "_cls") {
+        let cls = resolveClassStyle(key, CSS, commingForm);
+        if (cls && typeof cls === "object") {
+          // Safely copy instead of Object.assign(target, cls)
+          copyStyleProps(cls, target);
+        } else // mabe be keyValue 
+        {
+          cls = css_translator(key, CSS);
+          if (cls && typeof cls === "object")
+            copyStyleProps(cls, target);
+        }
+      } else {
+        if (value && typeof value == "string" && value.trim().endsWith("!important"))
+          mergedImportant[key] = value.replace(/(\-)?!important/gi, "").trim();
+        else
+          if (key !== "important")
+            target[key] = value;
+      }
+    }
+  };
+  if (!style.hasCls && !style.important?.hasClas)
+    return parsedStyle = style;
+  else {
+    // Start at the root, writing regular properties to parsedStyle
+    parseLevel(style, parsedStyle);
+  }
+
+  // Only attach 'important' to parsedStyle if any important properties existed
+  if (hasKeys(mergedImportant)) {
+    parsedStyle.important = mergedImportant;
+  }
+  if (parsedStyle.hasCls !== undefined)
+    delete parsedStyle.hasCls;
+  if (parsedStyle.important?.hasCls !== undefined)
+    delete parsedStyle.important?.hasCls;
+  /* if (parsedStyle.important)
+     console.info("parsedStyle:", style, "To:", parsedStyle)*/
+  return parsedStyle;
+};
+
+
+
 const css_translator = (
   css?: string,
-  styleFile?: any,
+  styleFile?: Record<string, any>,
   id?: string
-): object & { important?: any } => {
+): TranslatedStyle => {
   try {
-    let important = {};
-    let cssItem = {};
-    if (!css || css.trim().length <= 0) return cssItem;
 
-    if (id !== undefined && Storage.has(id))
-      return { ...Storage.get(id) };
-    else if (TStorage.has(css))
-      return { ...TStorage.get(css) }
+    if (!css || !css.trim()) return {};
 
-    let CSS = styleFile ?? {};
+    // 1. Return cloned cache hit if available
+    if (id !== undefined && Storage.has(id)) {
+      return cloneResult(Storage.get(id));
+    }
+    if (!styleFile && TStorage.has(css)) {
+      return cloneResult(TStorage.get(css));
+    }
 
-    let items = ValueIdentity.splitCss(css);
-    let isImportant = /(^|[^-])!important\b/.test(css);
-    if (items && items.length > 0) {
-      for (let c of items) {
-        if (!c || c.trim().length <= 0 || c.indexOf(" !important") !== -1)
-          continue;
+    const CSS = styleFile ?? {};
+    const items = ValueIdentity.splitCss(css) ?? [];
+    const globalImportant = /(^|[^-])!important\b/.test(css);
 
-        let style = CSS[c] ?? CSS[c.toLowerCase()];
-        if (style === undefined && ValueIdentity.isClass(c)) {
-          c = c.trim().substring(1);
+    const cssItem: Record<string, any> = {};
+    const important: Record<string, any> = {};
+
+    for (const rawToken of items) {
+      const token = rawToken?.trim();
+      if (!token || token === "!important") {
+        continue
+      };
+      // 2. Check if token matches a class/rule in `styleFile`
+      let style = resolveClassStyle(token, CSS, "CssTranslator");
+
+      // 3. Otherwise parse as a key-value utility rule (e.g., "wi-100", "co-red-!important")
+      if (style === undefined && ValueIdentity.has(token)) {
+        const kValue = ValueIdentity.keyValue(token);
+        const isRuleImportant = globalImportant || Boolean(kValue.important);
+        const target = isRuleImportant ? important : cssItem;
+
+        let value = kValue.isClassName
+          ? kValue.value
+          : checkObject(checkNumber(kValue.value));
+
+        if (typeof value === "string" && /(undefined|null)/i.test(value)) {
+          value = undefined;
+        } else if (kValue.isClassName) {
+          const classRef = resolveClassStyle(value, CSS, "CssTranslator");
+          if (!classRef) continue; // Unused class reference in this context
+          value = typeof classRef === "object" ? Object.values(classRef)[0] : classRef;
         }
-        if (style == undefined)
-          style = CSS[c] ?? CSS[c.toLowerCase()];
-        let _isImportend = isImportant;
-        if (style === undefined && (ValueIdentity.has(c))) {
-          let kValue = ValueIdentity.keyValue(c);
-          if (kValue.important) {
-            _isImportend = true;
+
+        const propName = ShortCSS[kValue.key] ?? ShortCSS[kValue.key.toLowerCase()];
+        if (!kValue.isClassName || propName) {
+          if (!propName && __DEV__) {
+            console.warn(kValue, value, "not found in react-native style props, but we will still add it");
           }
-          let k = kValue.key;
-          let value = kValue.isClassName ? kValue.value : checkObject(checkNumber(kValue.value));
-          if (typeof value == "string" && /(undefined)|(null)/gi.test(value))
-            value = undefined;
-          else if (kValue.isClassName) {
-            if (value in CSS || value.toLowerCase() in CSS) {
-              let tValue = CSS[value] ?? CSS[value.toLowerCase()];
-              if (typeof tValue === "object")
-                value = Object.values(tValue)[0];
-              else value = tValue;
-            } else continue; // its a class that is not used in this context
-          }
-          let short = (ShortCSS[k] ?? ShortCSS[k.toLowerCase()]);
-          if (!kValue.isClassName || short) {
-            if (short) {
-              (_isImportend ? important : cssItem)[short] = value;
-            } else {
-              (_isImportend ? important : cssItem)[k] = value;
-              if (__DEV__)
-                console.warn(kValue, value, "not found in react-native style props, but we will still add it")
-            }
-            continue;
-          } else style = value;
-        }
-
-
-        if (style && typeof style === "string") {
-          style = css_translator(style, styleFile);
-          CSS[c] = { ...style } // so as to not parse it again
-        }
-
-        if (typeof style == "object")
-          style = { ...style }
-
-        if (style) {
-          important = { ...important, ...style.important }
-          Object.assign(cssItem, style)
+          target[propName ?? kValue.key] = value;
           continue;
+        }
+
+        style = value;
+      }
+
+      if (typeof style === "function")
+        style = resolveFuncClass(style, styleFile);
+      // 4. Recursively translate nested string rules and merge cleanly
+      if (style && typeof style === "string") {
+        style = css_translator(style, styleFile);
+      }
+
+
+
+      if (style && typeof style === "object") {
+        style = resolveCls(style, CSS, "CssTranslator");
+        const { important: subImportant, ...restStyle } = style;
+        Object.assign(important, subImportant);
+
+        if (globalImportant) {
+          Object.assign(important, restStyle);
+        } else {
+          Object.assign(cssItem, restStyle);
         }
       }
     }
 
-    if (id !== undefined)
-      Storage.set(id, { ...cssItem, important: { ...important } });
-    else TStorage.set(css, { ...cssItem, important: { ...important } });
-    return { ...cssItem, important: { ...important } }
+    const result: TranslatedStyle = { ...cssItem, important };
+    if (!hasKeys(result.important))
+      delete result.important
+    if (id !== undefined) {
+      Storage.set(id, cloneResult(result));
+    } else if (!styleFile) {
+      TStorage.set(css, cloneResult(result));
+    }
+
+    return result;
   } catch (e) {
     console.error("css translator error", css, e);
-    throw e
+    throw e;
   }
 };
+
 
 export default css_translator;

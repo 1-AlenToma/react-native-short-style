@@ -1,9 +1,9 @@
 import React from "react";
-import { View, Text, TextInput, NestedStyleSheet, ThemeContext, IExtraThemeContext } from "react-native-short-style";
+import { View, Text, TextInput, cssTranslator, ThemeContext, IExtraThemeContext } from "react-native-short-style";
 import StateManagment from "react-smart-state";
 
 export const PlayGround = () => {
-    const themeContext = React.useContext(ThemeContext) as IExtraThemeContext;
+    const themeContext = React.useContext(ThemeContext as any) as IExtraThemeContext;
     const state = StateManagment({
         // Formatted valid stringified object layout for JSON.parse compatibility
         value: JSON.stringify({
@@ -11,7 +11,7 @@ export const PlayGround = () => {
             "txt": "fow-bold",
             "txtContainer > Text:first-child": ".txt co-red",
             "txtContainer > Text:eq(1)": ".txt co-yellow",
-            "txtContainer > Text:last-of-type": "co-blue .txt fow-normal-!important"
+            "txtContainer > Text:last-of-type": "co-blue fow-normal-!important .txt"
         }, null, 4),
         error: ""
     }).build();
@@ -23,6 +23,7 @@ export const PlayGround = () => {
             // Overwrite styling map references dynamically
             themeContext.injectStyle(parsedJSON)
             console.log("Parsed Style PlayGround:", parsedJSON);
+           // console.warn("translatedCss", cssTranslator("co-blue fow-normal-!important .txt",parsedJSON))
             state.error = "";
         } catch (e) {
             state.error = e.toString();

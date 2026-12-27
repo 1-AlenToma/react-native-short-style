@@ -3,6 +3,7 @@ import { IThemeContext, GlobalState, InternalThemeContext as internalThemeContex
 import StateBuilder from "react-smart-state";
 import { Dimensions, Platform } from "react-native";
 import { Portals } from "../cls";
+
 export const ThemeContext = React.createContext({
     selectedIndex: 0,
     themes: [],

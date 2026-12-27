@@ -3,8 +3,10 @@ import { View, AnimatedView } from "./ReactNativeComponents";
 import * as React from "react";
 import {
     useAnimate,
+} from "../hooks/useAnimate";
+import {
     useLocalMemo
-} from "../hooks";
+} from "../hooks/useLocalMemo";
 import { proc } from "../config";
 import { ProgressBarProps, Size } from "../Typse";
 import { Blur } from "./Blur";

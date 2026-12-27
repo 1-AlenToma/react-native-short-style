@@ -68,7 +68,7 @@ export const Modal = (props: ModalProps) => {
                         toggle(false);
                     }, props.disableBlurClick, toggle)} css="_blur zi:1" />
                 <AnimatedView inspectDisplayName="Modal" {...props}
-                    css={locMem(x=> x.cls("_modalDefaultStyle zi:2 _modal sh-sm _overflow Modal").joinRight(props.css), props.css)}
+                    css={locMem(x=> x.join("._modalDefaultStyle zi:2 ._modal .sh-sm ._overflow Modal").joinRight(props.css), props.css)}
                     style={locMem([...style,
                     {
                         transform: transform.scale ? [transform] : undefined,

@@ -3,9 +3,7 @@ import path from "path";
 import { transformFileSync } from "@babel/core";
 import styleTransformer from "../babel-style-transformer";
 
-
 const dist = path.resolve(__dirname, "../dist");
-
 
 function processDir(dir: string) {
 

@@ -1,4 +1,5 @@
-import css_translator, { serilizeCssStyle, clearAll } from "../styles/cssTranslator";
+import css_translator, { clearAll } from "../styles/cssTranslator";
+import {serilizeCssStyle} from "../styles/csstranslateFuncs";
 import { defaultTheme, ComponentsStyles } from "../theme/DefaultStyle";
 import { globalData } from "../theme/ThemeContext";
 import { AlertViewAlertProps, AlertViewProps, IThemeContext, Size, StyledKey, ToastProps } from "../Typse";

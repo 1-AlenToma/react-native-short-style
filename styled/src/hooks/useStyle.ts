@@ -1,5 +1,5 @@
 import { parseSelector } from "../config/CssSelectorParser";
-import cssTranslator, { clearCss } from "../styles/cssTranslator";
+import cssTranslator, { clearCss, resolveCls } from "../styles/cssTranslator";
 import { IParent, SelectorPart, StyleContextType, IPositionContext } from "../Typse";
 import * as React from "react";
 export const PositionContext = React.createContext<IPositionContext>({ index: 0, parentId: "__0__" })
@@ -230,89 +230,103 @@ function matchSelector(
 
 
 // --- useStyled ---
-export function useStyled(parentId: string,
+export function useStyled(
+    parentId: string,
     context: StyleContextType,
     type: string,
     index: number,
     total: number,
     variant?: string,
     thisParent?: IParent,
-    systemTheme?: any) {
-    try {
-        const id = `${parentId}_useStyled`;
-        const current = variant ? `${type}.${variant}` : type;
-        const classNames = thisParent?.classPath ?? [];
-        React.useEffect(() => {
-            return () => clearCss(id);
-        })
+    systemTheme?: any
+) {
+    const id = `${parentId}_useStyled`;
 
-        const fullPath = expandFullPath(context.parent, current, classNames);
-        //console.log(fullPath)
+    // 1. Only clear CSS when unmounting or when parentId changes
+    React.useEffect(() => {
+        return () => {
+            clearCss(parentId, id);
+        };
+    }, [parentId, id]);
 
-        // Build indices, totals, typeIndex, totalTypes, props
-        const { indices, totals, typeIndex, totalTypes, props } = buildNodeMeta(fullPath, context.parent, thisParent, type, index, total);
+    // 2. Memoize selector matching and style resolution
+    const computedStyle = React.useMemo(() => {
+        try {
+            const current = variant ? `${type}.${variant}` : type;
+            const classNames = thisParent?.classPath ?? [];
+            const fullPath = expandFullPath(context.parent, current, classNames);
+            const { indices, totals, typeIndex, totalTypes, props } = buildNodeMeta(
+                fullPath,
+                context.parent,
+                thisParent,
+                type,
+                index,
+                total
+            );
 
-        let merged: Record<string, any> = {};
-        let important: Record<string, any> = {};
-        let keyStyle: Record<string, any> = {};
+            let merged: Record<string, any> = {};
+            let important: Record<string, any> = {};
 
-        for (const rule of context.rules) {
-            let keySelector: Record<string, any> = {};
-            let keySelectorImportant: Record<string, any> = {};
-            for (const item of rule.parsedSelector) {
-                const lastPart = item[item.length - 1];
+            for (const rule of context.rules) {
+                for (const item of rule.parsedSelector) {
+                    const lastPart = item[item.length - 1];
 
-                if (lastPart && lastPart.type !== "*" && !fullPath[fullPath.length - 1].includes(lastPart.type))
-                    continue;
-
-                if (!matchSelector(fullPath, item, indices, totals, totalTypes, typeIndex, props))
-                    continue;
-                if (typeof rule.style === "string") {
-                    let st = cssTranslator(rule.style as any as string, systemTheme);
-                    merged = { ...merged, ...st };
-                    if (merged.important) important = { ...important, ...cleanStyle(merged.important) };
-                    merged = cleanStyle(merged);
-                    if (__DEV__) {
-                        keySelector = ({ ...keySelector, ...st });
-                        if (keySelector.important)
-                            keySelectorImportant = { ...keySelectorImportant, ...cleanStyle(keySelector.important) };
-                        keySelector = cleanStyle(keySelector);
-
+                    if (
+                        lastPart &&
+                        lastPart.type !== "*" &&
+                        !fullPath[fullPath.length - 1].includes(lastPart.type)
+                    ) {
+                        continue;
                     }
-                } else {
-                    const isWholeImportant = (rule.style as any)["!important"] === true;
-                    for (const [key, value] of Object.entries(rule.style)) {
-                        if (key === "!important") continue;
-                        if (typeof value === "string" && value.endsWith("!important")) {
-                            important[key] = value.replace(/(\-)?!important/gi, "").trim();
-                            if (__DEV__)
-                                keySelectorImportant[key] = important[key]
-                        } else if (isWholeImportant) {
-                            important[key] = value;
-                            if (__DEV__)
-                                keySelectorImportant[key] = value;
-                        } else {
-                            if (!(key in important))
+
+                    if (!matchSelector(fullPath, item, indices, totals, totalTypes, typeIndex, props)) {
+                        continue;
+                    }
+
+                    if (typeof rule.style === "string") {
+                        const { important: stImportant, ...restSt } = cssTranslator(
+                            rule.style,
+                            systemTheme
+                        );
+                        merged = { ...merged, ...cleanStyle(restSt) };
+                        if (stImportant) {
+                            important = { ...important, ...cleanStyle(stImportant) };
+                        }
+                    } else {
+                        const isWholeImportant = (rule.style as any)["!important"] === true;
+                        const style = resolveCls(rule.style, systemTheme, "userStyle");
+
+                        for (const [key, value] of Object.entries(style)) {
+                            if (key === "!important") continue;
+
+                            if (key === "important") {
+                                if (value && typeof value === "object") {
+                                    Object.assign(important, value);
+                                }
+                                continue;
+                            }
+
+                            if (value && typeof value === "string" && value.trim().endsWith("!important")) {
+                                important[key] = value.replace(/(-)?!important/gi, "").trim();
+                            } else if (isWholeImportant) {
+                                important[key] = value;
+                            } else {
                                 merged[key] = value;
-                            if (__DEV__ && !(key in keySelectorImportant))
-                                keySelectorImportant[key] = value;
+                            }
                         }
                     }
                 }
-
-
             }
 
-            keyStyle[rule.selectors.join(",")] = { ...keySelector, ...keySelectorImportant };
+            return { ...merged, important };
+        } catch (e) {
+            console.error("useStyled error:", e);
+            throw e;
         }
+    }, [context.parent, context.rules, type, index, total, variant, thisParent, systemTheme]);
 
-        return [{ ...merged, important }, keyStyle] as [Record<string, any> & { important: typeof important }, Record<string, any>];
-    } catch (e) {
-        console.error("usestyle error");
-        throw e;
-    }
+    return [computedStyle] as [Record<string, any> & { important: Record<string, any> }];
 }
-
 
 
 

@@ -18,7 +18,7 @@ export const userDefinedBootstrap = {
     "mt-1": "maT-4 !important",
 
     // Typography
-    "h2": "fs-32 foW-bold maB-8 !important",
+    "h2": "fos-32 foW-bold maB-8 !important",
     "fw-bold": "foW-bold !important",
     "text-primary": "co-#0d6efd !important",
     "text-success": "co-#198754 !important",
@@ -26,15 +26,15 @@ export const userDefinedBootstrap = {
 
     // Components
     "btn": "pa-10 bor-6 ali-center justifyContent-center di-flex bow-1 bos-solid boc-transparent",
-    "btn > Text": "foW-600 tea-center fs-16",
+    "btn > Text": "foW-600 tea-center fos-16",
     "btn-outline-primary": "bac-transparent boc-#0d6efd co-#0d6efd",
 
-    "card": "bow-1 bos-solid bor-6 pa-16 sh-xs shadowColor-rgba(0,0,0,0.075)",
-    "card-title": "fs-20 foW-500 maB-8",
-    "card-text": "fs-14 lih-20",
+    "card": "bow-1 bos-solid bor-6 pa-16 .sh-xs shadowColor-rgba(0,0,0,0.075)",
+    "card-title": "fos-20 foW-500 maB-8",
+    "card-text": "fos-14 lih-20",
 
-    "form-control": "bow-1 bos-solid bor-6 pa-10 fs-16 he-45 wi-100%",
-    "form-label": "fs-14 foW-600 maB-6",
+    "form-control": "bow-1 bos-solid bor-6 pa-10 fos-16 he-45 wi-100%",
+    "form-label": "fos-14 foW-600 maB-6",
 
     "list-group": "bow-1 bos-solid bor-6 overflow-hidden",
     "list-group-item": "pa-12 bobw-1 bobs-solid"
@@ -61,10 +61,10 @@ export const userDefinedTailwind = {
     "mt-1": "maT-4 !important",
 
     // Typography & Colors
-    "text-3xl": "fs-30 lih-36 !important",
-    "text-xl": "fs-20 lih-28 !important",
-    "text-sm": "fs-14 lih-20 !important",
-    "text-xs": "fs-12 lih-16 !important",
+    "text-3xl": "fos-30 lih-36 !important",
+    "text-xl": "fos-20 lih-28 !important",
+    "text-sm": "fos-14 lih-20 !important",
+    "text-xs": "fos-12 lih-16 !important",
     "font-bold": "foW-700 !important",
     "font-semibold": "foW-600 !important",
     "text-blue-600": "co-#2563eb !important",
@@ -74,10 +74,10 @@ export const userDefinedTailwind = {
     // Components / Utilites
     "rounded-lg": "bor-8 !important",
     "border": "bow-1 bos-solid !important",
-    "shadow-sm": "sh-xs shadowColor-rgba(0,0,0,0.05) !important",
+    "shadow-sm": ".sh-xs shadowColor-rgba(0,0,0,0.05) !important",
 
     "btn-tw": "pa-10 bor-8 ali-center justifyContent-center di-flex bow-1 bos-solid",
-    "btn-tw > Text": "foW-500 tea-center fs-14",
+    "btn-tw > Text": "foW-500 tea-center fos-14",
     "btn-outline-blue": "bac-transparent boc-#3b82f6 co-#3b82f6"
 };
 

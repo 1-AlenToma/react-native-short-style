@@ -239,7 +239,7 @@ export const CheckBox = (props: Omit<CheckBoxProps, "selectionType">) => {
                                 }
                             ]
                         }, animate.x)}
-                        css="wi:25 sh-sm he:25 bor:20 overflow:visible">
+                        css="wi:25 .sh-sm he:25 bor:20 overflow:visible">
                     </AnimatedView>
                 </View>
             </TouchableOpacity>

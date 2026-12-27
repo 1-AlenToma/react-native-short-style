@@ -95,7 +95,7 @@ export const DropdownList = React.forwardRef<DropdownRefItem, DropdownListProps>
             <Selector>
                 <TouchableOpacity onLayout={locMem(({ nativeEvent }) => {
                     state.propsSize = nativeEvent.layout;
-                })} onMouseEnter={locMem(() => state.shadow = "sh-sm")}
+                })} onMouseEnter={locMem(() => state.shadow = ".sh-sm")}
                     onMouseLeave={locMem(() => state.shadow = "")}
                     onPress={locMem(() => state.visible = !state.visible)}
                     css={locMemo(() => `wi:95% he:30 fld:row ali:center bow:.5 bor:5 _overflow boc:#CCC DropdownList ${state.shadow} ${optionalStyle(props.css).c}`, state.shadow, props.css)}>

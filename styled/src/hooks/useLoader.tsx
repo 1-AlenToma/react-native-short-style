@@ -3,7 +3,7 @@ import { ActivityIndicator, ActivityIndicatorProps } from "react-native";
 import { View, Text, TouchableOpacity } from "../components/ReactNativeComponents";
 import { ProgressBar } from "../components/ProgressBar";
 import buildState from "react-smart-state";
-import { useLocalMemo } from ".";
+import { useLocalMemo } from "./useLocalMemo";
 import { readAble } from "../config/Methods";
 import { ProgressBarProps, CSS_String } from "../Typse";
 

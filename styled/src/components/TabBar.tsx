@@ -24,10 +24,9 @@ import { Loader } from "./Loader";
 
 type ITabBarContext = {
     onChange: (index: number) => void;
-    onMenuChange: (index?: number, menuInterpolate?: number[], menuItemWidth?: number) => void;
+    onMenuChange: (index?: number, menuItemWidth?: number) => void;
     selectedIndex: number;
     lazyLoading: boolean;
-    screenWidth: number;
     props: TabBarProps;
     animated: Animated.ValueXY;
 }
@@ -40,13 +39,14 @@ export class TabView extends React.PureComponent<TabItemProps, {}> {
             <View inspectDisplayName="TabView" {...props} css={x => x.joinRight("TabView fl:1 wi:100% he:100% bac-transparent").joinRight(props.css)} />
         )
     }
-
 }
 
 const TabBarMenu = ({ children }: { children: MenuChildren[] }) => {
     const context = React.useContext(TabBarContext);
     const position = context.props.position ?? "Bottom";
-    const { locMem, locMemo, mem, memo } = useLocalMemo();
+    const { locMem, locMemo, memoKey, memKey } = useLocalMemo();
+
+
 
     let menuItems = children.filter(
         x => x && ifSelector(x.props.ifTrue) !== false
@@ -57,7 +57,7 @@ const TabBarMenu = ({ children }: { children: MenuChildren[] }) => {
         manuItemSize: undefined as Size | undefined,
     }).build()
 
-    let interpolate = React.useMemo(() => {
+    let interpolate = locMemo(() => {
         let res = menuItems.map((_, i) => (state.manuItemSize?.width ?? i) * i);
         if (res.length <= 1)
             res = [0, 1];
@@ -69,17 +69,16 @@ const TabBarMenu = ({ children }: { children: MenuChildren[] }) => {
     })
 
     state.useEffect(() => {
-        context.onMenuChange(undefined, menuItems.map(
-            (_, i) => (state.manuItemSize?.width ?? i) * i
-        ), state.manuItemSize.width);
+        context.onMenuChange(undefined, state.manuItemSize.width);
     }, "manuItemSize");
 
     let header = locMemo(() => ({
         style: optionalStyle(context.props.header?.style),
         textStyle: optionalStyle(context.props.header?.textStyle),
-        selectedStyle: optionalStyle(context.props.header?.selectedStyle),
+        selectedStyle: context.props.header?.selectedStyle,
         selectedIconStyle: optionalStyle(context.props.header?.selectedIconStyle),
         selectedTextStyle: optionalStyle(context.props.header?.selectedTextStyle),
+        menuItemStyle: context.props.header?.menuItemStyle,
         overlayStyle: {
             container: optionalStyle(context.props.header?.overlayStyle?.container),
             content: optionalStyle(context.props.header?.overlayStyle?.content)
@@ -129,7 +128,7 @@ const TabBarMenu = ({ children }: { children: MenuChildren[] }) => {
                     transform: [
                         {
                             translateX: context.animated.x.interpolate({
-                                inputRange: interpolate.sort((a, b) => a - b),
+                                inputRange: menuItems.map((_, i) => i),
                                 outputRange: interpolate,
                                 extrapolate: "clamp"
                             })
@@ -156,7 +155,7 @@ const TabBarMenu = ({ children }: { children: MenuChildren[] }) => {
         </AnimatedView>
     );
 
-    let selectedStyle: any = locMem(
+    let selectedStyle: any = locMemo(() => (
         position != "Top"
             ? {
                 borderTopWidth: 2,
@@ -165,7 +164,7 @@ const TabBarMenu = ({ children }: { children: MenuChildren[] }) => {
             : {
                 borderBottomWidth: 2,
                 borderBottomColor: "#ffff2d"
-            }, position);
+            }), position);
     const menuText: any = locMem({
         alignSelf: "center",
         textTransform: "uppercase",
@@ -185,19 +184,15 @@ const TabBarMenu = ({ children }: { children: MenuChildren[] }) => {
                             state.manuItemSize = item;
 
                         })}
-                        css={`bac-transparent _menuItem ${state.selectedIndex == i ? header.selectedStyle.c : ""}`}
-                        style={mem([
-                            i == state.selectedIndex
-                                ? selectedStyle
-                                : undefined,
-                            state.selectedIndex == i ? header.selectedStyle.o : null
-                        ], state.selectedIndex, header, i, selectedStyle)}
+                        css={memKey(`${i}MenuStyle`, x => x.baC(".co-transparent").cls("_menuItem").if(state.selectedIndex == i, f => f.joinRight(selectedStyle)).joinRight(header.menuItemStyle)
+                            .if(state.selectedIndex == i, f => f.joinRight(header.selectedStyle)), header.menuItemStyle, header.selectedStyle, i, state.selectedIndex)}
+
                         key={i}
-                        onPress={mem(() => {
+                        onPress={memKey(`${i}menuPress`, () => {
                             // state.selectedIndex = i;
                             context.onMenuChange(i);
                         }, context.onMenuChange)}>
-                        {locMem(x.props.icon ? getIcon(
+                        {memoKey(`${i}menuIcons`, () => x.props.icon ? getIcon(
                             x.props.icon,
                             {
                                 ...menuText,
@@ -207,7 +202,7 @@ const TabBarMenu = ({ children }: { children: MenuChildren[] }) => {
                         ) : null, x.props.icon, state.selectedIndex, i)}
                         {x.props.title ? (
                             <Text
-                                style={mem([{ ...menuText }, header.textStyle.o, state.selectedIndex == i ? header?.selectedTextStyle.o : null], header, state.selectedIndex, i)}
+                                style={memoKey(`${i}menuTextStyle`, () => [{ ...menuText }, header.textStyle.o, state.selectedIndex == i ? header?.selectedTextStyle.o : null], header, state.selectedIndex, i)}
                                 css={`fos-sm ${state.selectedIndex == i ? header?.selectedTextStyle.o : ""} ${header.textStyle.c}`}>
                                 {x.props.title}
                             </Text>
@@ -235,12 +230,11 @@ export const TabBar = (props: TabBarProps) => {
     temp[props.selectedTabIndex ?? 0] = true;
     const state = StateBuilder(() => ({
         index: props.selectedTabIndex ?? 0,
-        screenWidth: 0,
         refItem: {
+            containerWidth: 0,
+            menuItemWidth: 0,
             rItems: children.map(x => { }) as any as MenuChildren[],
             loadedViews: temp,
-            menuInterpolate: undefined,
-            menuItemWidth: undefined,
             startValue: undefined,
             handled: false,
             interpolate: [],
@@ -249,21 +243,26 @@ export const TabBar = (props: TabBarProps) => {
 
     })).ignore("refItem").build();
     const resizeTimer = useTimer(10);
-    const getWidth = locMem((index: number) => {
-        let v = index * (state.screenWidth ?? 0);
-        if (isNaN(v)) return 0;
-        return v;
-    }, state.screenWidth);
+    const getWidth = locMem((index: number, negative?: boolean) => {
+        return `${(negative ? "-" : "")}${index * 100}%`;
+    });
+
+    const closeThreshold = () => {
+        let threshold = props.closeThreshold ?? "30%";
+        if (typeof threshold == "string") {
+            const percent = parseFloat(threshold.replace(/%/g, "").trim());
+            threshold = (state.refItem.containerWidth * percent) / 100;
+        }
+        return threshold;
+    }
     const getInputRange = locMem(() => {
-        let item = children
+        let item = visibleChildren
             .map((x, i) => {
                 return {
                     index: i,
-                    value: i == 0 ? 0 : -getWidth(i)
+                    value: getWidth(i, i > 0)
                 };
             })
-            .sort((a, b) => a.value - b.value);
-
         return item;
     }, cLength);
 
@@ -274,16 +273,13 @@ export const TabBar = (props: TabBarProps) => {
         fn?: any
     ) => {
 
-        let value = index * -state.screenWidth;
+        menuAnimation.animateXAsync(
+            index,
+            undefined,
+            animating.isAnimating ? 0 : speed
+        );
 
-        if (state.refItem.menuInterpolate && state.refItem.menuInterpolate.length > 0)
-            menuAnimation.animateXAsync(
-                state.refItem.menuInterpolate[index],
-                undefined,
-                speed
-            );
-
-        animateXAsync(value, fn, animating.isAnimating ? 0 : speed);
+        animateXAsync(index, fn, animating.isAnimating ? 0 : speed);
     })
 
     const animateLeft = locMem(async (index: number) => {
@@ -305,8 +301,7 @@ export const TabBar = (props: TabBarProps) => {
 
     const getView = locMem((index, view) => {
         if (props.lazyLoading && !state.refItem.loadedViews[index])
-            if (props.lazyLoadingUnloadedView === "LoadingScreen")
-                return props.lazyLoadingUnloadedView === "LoadingScreen" ? (<Loader loading={true} text={props.loadingText} />) : null;
+            return props.lazyLoadingEmptyView ?? (<Loader loading={true} text={props.loadingText} />);
         return view;
     }, props.lazyLoading, props.loadingText)
 
@@ -321,15 +316,8 @@ export const TabBar = (props: TabBarProps) => {
         }
     }, "index");
 
-
-    const windowChanged = locMem(() => {
-        tAnimate(state.index, 0);
-    }, tAnimate);
-
-    // globalData.useEffect(windowChanged, "window")
-
     React.useEffect(() => {
-        windowChanged();
+        tAnimate(state.index, 0);
     }, [cLength]);
 
     const assign = locMem(() => {
@@ -343,18 +331,19 @@ export const TabBar = (props: TabBarProps) => {
                 // tAnimate(state.index, 0);
                 return;
             }
+            const _closeThreshold = closeThreshold();
             state.refItem.handled = true;
             currentValue.x = undefined;
             menuAnimation.currentValue.x = undefined;
             let newValue = gestureState.dx;
             let diff = newValue - state.refItem.startValue;
-            let width = state.screenWidth;
             let i = state.index ?? 0;
             let speed = 200;
             menuAnimation.animate.flattenOffset();
             animate.flattenOffset();
 
-            if (Math.abs(diff) > width / 3) {
+
+            if (Math.abs(diff) > _closeThreshold) {
                 if (diff < 0) {
                     if (i + 1 < children.length)
                         loadChildren(i + 1);
@@ -386,12 +375,8 @@ export const TabBar = (props: TabBarProps) => {
                 state.refItem.startValue = gestureState.dx;
                 state.refItem.handled = false;
                 globalData.activePan = true;
-                let x1 = state.refItem.interpolate.find(x => x.index == state.index)?.value;
-                let x2 = state.refItem.menuInterpolate[state.index];
-                if (!isNaN(x1))
-                    animate.x.setValue(x1);
-                if (!isNaN(x2))
-                    menuAnimation.animate.x.setValue(x2);
+                animate.x.setValue(state.index ?? 0);
+                menuAnimation.animate.x.setValue(state.index ?? 0);
                 animate.extractOffset();
                 menuAnimation.animate.extractOffset();
                 return true;
@@ -405,25 +390,18 @@ export const TabBar = (props: TabBarProps) => {
             },
             onPanResponderTerminate: onRelease,
             onPanResponderMove: (event, gestureState) => {
-                let newValue = gestureState.dx;
-                let diff = newValue - state.refItem.startValue;
-                let isng = diff < 0;
-
-                diff = Math.abs(diff) / children.length;
-                diff = Math.min(diff, state.refItem.menuItemWidth);
-
-                animate.x.setValue(state.refItem.startValue + newValue)
-
-                menuAnimation.animate.setValue({
-                    x: isng ? diff : -diff,
-                    y: 0
-                });
-                //  menuAnimate.animate.extractOffset();
+                const width = state.refItem.containerWidth || 1;
+                const menuWidth = state.refItem.menuItemWidth || 1;
+                const dx = gestureState.dx;
+                // Dragging left (dx < 0) increases tab index toward next tab (+1)
+                animate.x.setValue(-dx / width);
+                menuAnimation.animate.x.setValue(-dx / (menuWidth * visibleChildren.length));
+                //menuAnimation.animate.extractOffset();
             },
             onPanResponderEnd: onRelease,
             onPanResponderRelease: onRelease
         });
-    }, tAnimate, state.screenWidth);
+    }, tAnimate);
     assign();
 
 
@@ -431,25 +409,18 @@ export const TabBar = (props: TabBarProps) => {
 
     const contextValue: ITabBarContext = {
         onChange: (index: number) => { },
-        onMenuChange: (index?: number, menuInterpolate?: number[], menuItemWidth?: number) => {
+        onMenuChange: (index?: number, menuItemWidth?: number) => {
             if (index != undefined)
-                loadChildren(index)
-            else if (menuInterpolate) {
-                state.refItem.menuInterpolate = menuInterpolate;
+                loadChildren(index);
+            else if (menuItemWidth !== undefined) {
+
                 state.refItem.menuItemWidth = menuItemWidth;
-                menuAnimation.animateX(
-                    state.refItem.menuInterpolate[
-                    state.index
-                    ],
-                    undefined,
-                    0
-                );
+                menuAnimation.animateX(state.index);
             }
         },
         props: props,
         lazyLoading: props.lazyLoading ?? false,
         selectedIndex: state.index ?? 0,
-        screenWidth: state.screenWidth,
         animated: menuAnimation.animate
     };
 
@@ -459,13 +430,13 @@ export const TabBar = (props: TabBarProps) => {
             [
                 {
                     translateX: animate.x.interpolate({
-                        inputRange: interpolate,
+                        inputRange: interpolate.map((_, i) => i),
                         outputRange: interpolate,
                         extrapolate: "clamp"
                     })
                 }
             ] : undefined;
-    }, ...interpolate);
+    }, ...interpolate, animate.x);
 
     const tabMenu = visibleChildren.length > 1 ? (
         <TabBarContext.Provider value={contextValue}>
@@ -476,35 +447,28 @@ export const TabBar = (props: TabBarProps) => {
     return (
         <AnimatedView
             onLayout={locMem(async ({ nativeEvent }) => {
-                if (state.screenWidth == nativeEvent.layout.width)
-                    return;
-                state.screenWidth = nativeEvent.layout.width;
+                state.refItem.containerWidth = nativeEvent.layout.width;
                 tAnimate(state.index)
- 
-            }, windowChanged)} css={locMem(x => x.cls("_tabBar").joinRight(props.css), props.css)} style={props.style}>
+            })} css={locMem(x => x.cls("_tabBar").joinRight(props.css), props.css)} style={props.style}>
             {position === "Top" ? (
                 tabMenu
             ) : null}
             <AnimatedView
-                css={`_tabBarContainer`}
                 style={locMemo(() => [
-                    (visibleChildren.length <= 1 ? {
-                        minHeight: null,
-                        height: null
-                    } : null),
                     {
                         transform: transform,
-                        width: state.screenWidth
+                        width: "100%"
                     }
-                ], visibleChildren.length, animate.x, state.refItem.interpolate, state.screenWidth)}
+                ], animate.x, transform)}
+                css={locMem(x => x.cls("_tabBarContainer").width("100%").if(visibleChildren.length <= 1, f => x.minHeight(null).height(null)).joinRight(props.containerViewStyle), props.containerViewStyle, visibleChildren.length)}
                 {...state.refItem.panResponse.panHandlers}>
                 {children.map((x, i) => (
                     <NativeView
-                        style={locMem({
-                            width: state.screenWidth,
+                        style={locMem([{
+                            width: '100%',
                             height: '100%',
                             backgroundColor: "transparent"
-                        }, state.screenWidth)}
+                        }, props.contentStyle], props.contentStyle)}
                         key={i}>
                         {x.props.head}
                         {!props.disableScrolling && !x.props.disableScrolling ? (

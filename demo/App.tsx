@@ -50,18 +50,20 @@ export default function App() {
         {debug ? (<View css="texto-!important">
           <Text>hej jkhkjhasd <Text>test</Text></Text>
         </View>) : (
-          <TabBar lazyLoading={true} position='Bottom' header={{
-            selectedIconStyle: "color:red",
-            style: x => x.baC("#ffffff"),
-            textStyle: x => x.co("#000"),
-            overlayStyle: {
-              content: x => x.baC("#8a88ee").op(.4)
-            }
-          }}>
-            <TabView ifTrue={debug} title='Home' icon={{ type: "AntDesign", name: "home", size: 20, css: "co:#000" }}>
+          <TabBar lazyLoading={true} position='Bottom'
+            header={{
+              selectedIconStyle: "color:red",
+              style: x => x.baC("#ffffff"),
+              textStyle: x => x.co("#000").paL(5),
+              menuItemStyle:"fld-row",
+              overlayStyle: {
+                content: x => x.baC("#8a88ee").op(.4)
+              }
+            }}>
+            <TabView ifTrue={debug} title='Home' icon={{ type: "MaterialCommunityIcons", name: "home", size: 20, css: "co:#000" }}>
               <Text>Home</Text>
             </TabView>
-            <TabView title='Themes' icon={{ type: "AntDesign", name: "home", size: 20, css: "co:#000" }}>
+            <TabView title='Themes' icon={{ type: "MaterialCommunityIcons", name: "home", size: 20, css: "co:#000" }}>
               <Fab follow="Window" style={{ bottom: 50 }} position="RightBottom"
                 prefixContainerStyle={x => x.baC(".co-dark")} blureScreen={true} prefix={<Icon type="AntDesign" size={30} css={x => x.co(".co-light")} name='plus' />}>
                 <Button text='btn 1'></Button>
@@ -108,14 +110,14 @@ export default function App() {
 
               </BlockContainer>
             </TabView>
-            <TabView title='Modal & Alert'>
+            <TabView title='Modal & Alert' icon={{ type: "Entypo", name: "popup", size: 20, css: "co:#000" }}>
               <ModalView />
               <StatusBar style="auto" />
             </TabView>
-            <TabView disableScrolling={true} title="Moving Ball">
+            <TabView disableScrolling={true} title="Moving Ball" icon={{ type: "MaterialCommunityIcons", name: "gamepad-circle", size: 20, css: "co:#000" }}>
               <MovingBall />
             </TabView>
-            <TabView disableScrolling={true} title="ScrollMenu">
+            <TabView disableScrolling={true} title="ScrollMenu" icon={{ type: "MaterialCommunityIcons", name: "mouse-scroll-wheel", size: 20, css: "co:#000" }}>
               <ScrollMenuView />
             </TabView>
           </TabBar>
