@@ -4,10 +4,15 @@ import { transformFileSync } from "@babel/core";
 import styleTransformer from "../babel-style-transformer";
 
 const dist = path.resolve(__dirname, "../dist");
-
 function processDir(dir: string) {
 
     for (const file of fs.readdirSync(dir)) {
+        if (
+            file.includes("globalExtracted") ||
+            file.includes("appGlobalExtracted")
+        ) {
+            continue;
+        }
 
         const full = path.join(dir, file);
 
@@ -53,4 +58,10 @@ function processDir(dir: string) {
 }
 
 
-processDir(dist);
+process.env.RNSS_LIB_BUILD = "true";
+
+try {
+  processDir(dist);
+} finally {
+  delete process.env.RNSS_LIB_BUILD;
+}

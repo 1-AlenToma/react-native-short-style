@@ -1,124 +1,313 @@
-import { PluginObj, types as t, NodePath } from "@babel/core";
-import { parseExpression } from "@babel/parser";
-import NestedStyleSheet from "./styles/NestedStyleSheet";
+import { types as t, NodePath } from "@babel/core";
 import fs from "fs";
 import * as filePath from "path";
 import generate from "@babel/generator";
-import transform from 'css-to-react-native';
-import { newId } from "./config/CSSMethods";
-import { internalTranslation } from "./styles/csstranslateFuncs";
-
-
-// 1. Parses arrow function builders like `x => x.co("red").p(4)`
-function evaluateBuilderExpression(node: t.ArrowFunctionExpression): string | null {
-  const tokens: string[] = [];
-  let current: t.Expression | t.V8IntrinsicIdentifier = node.body as t.Expression;
-
-  if (t.isBlockStatement(current)) {
-    const ret = current.body.find((stmt) => t.isReturnStatement(stmt)) as t.ReturnStatement;
-    if (!ret || !ret.argument) return null;
-    current = ret.argument;
-  }
-
-  while (t.isCallExpression(current)) {
-    const callee = current.callee;
-    if (!t.isMemberExpression(callee) || !t.isIdentifier(callee.property)) {
-      return null;
-    }
-
-    const methodName = callee.property.name;
-    const args = current.arguments.map((arg) => {
-      if (t.isStringLiteral(arg) || t.isNumericLiteral(arg)) return arg.value;
-      return null;
-    });
-
-    if (args.some((a) => a === null)) return null;
-
-    tokens.unshift(`${methodName}-${args.join("-")}`);
-    current = callee.object;
-  }
-
-  const param = node.params[0];
-  if (t.isIdentifier(current) && t.isIdentifier(param) && current.name === param.name) {
-    return tokens.join(" ");
-  }
-
-  return null;
+import { internalTranslation, tryFunc } from "../styles/csstranslateFuncs";
+import { newId } from "../config/CSSMethods";
+import { parseExpression } from "@babel/parser";
+import NestedStyleSheet from "../styles/NestedStyleSheet";
+function generateUniqueStyleId(counter: number): string {
+  return `style___${counter}_${newId()}`;
 }
 
-// 2. Called inside JSXAttribute visitor for every `css={...}` prop
-export const cssExpression = (
-  attrPath: NodePath<t.JSXAttribute>,
-  state: any
-) => {
-  const valueNode = attrPath.node.value;
-  if (!valueNode) return;
 
-  let rawCss: string | null = null;
-
-  if (t.isStringLiteral(valueNode)) {
-    rawCss = valueNode.value;
-  } else if (t.isJSXExpressionContainer(valueNode)) {
-    const expr = valueNode.expression;
-
-    if (t.isStringLiteral(expr)) {
-      rawCss = expr.value;
-    } else if (t.isTemplateLiteral(expr) && expr.expressions.length === 0) {
-      rawCss = expr.quasis[0].value.cooked ?? null;
-    } else if (t.isArrowFunctionExpression(expr)) {
-      rawCss = evaluateBuilderExpression(expr);
-    }
+/**
+ * Checks if an AST expression is purely static (literals or static arrays/objects)
+ * and does NOT reference external runtime variables like `data.width`.
+ */
+function isStaticNode(node: t.Node): boolean {
+  if (
+    t.isStringLiteral(node) ||
+    t.isNumericLiteral(node) ||
+    t.isBooleanLiteral(node) ||
+    t.isNullLiteral(node)
+  ) {
+    return true;
   }
 
-  if (!rawCss) return;
-  if (/^\.[a-zA-Z0-9_-]+$/.test(rawCss.trim())) return;
+  // Allow negative/positive numbers like `-10`
+  if (
+    t.isUnaryExpression(node) &&
+    (node.operator === "-" || node.operator === "+")
+  ) {
+    return isStaticNode(node.argument);
+  }
+
+  // Allow static arrays e.g. padding([10, 20])
+  if (t.isArrayExpression(node)) {
+    return node.elements.every((el) => el !== null && isStaticNode(el));
+  }
+
+  // Allow static objects
+  if (t.isObjectExpression(node)) {
+    return node.properties.every(
+      (prop) =>
+        t.isObjectProperty(prop) &&
+        !prop.computed &&
+        isStaticNode(prop.value)
+    );
+  }
+
+  // Anything else (`data`, `data.width`, function calls, etc.) is dynamic
+  return false;
+}
+
+/**
+ * Safely attempts to resolve a JSX `css` expression at build time.
+ * Returns `null` if it depends on runtime variables (e.g., `data.width`) or throws.
+ */
+export function tryEvaluateCss(valueNode: t.JSXAttribute["value"]): string | null {
+  try {
+    if (!valueNode) return null;
+
+    // 1. Plain string attribute: css="co-red p-4"
+    if (t.isStringLiteral(valueNode)) {
+      return valueNode.value;
+    }
+
+    if (!t.isJSXExpressionContainer(valueNode)) {
+      return null;
+    }
+
+    const expr = valueNode.expression;
+
+    // 2. String inside braces: css={"co-red p-4"}
+    if (t.isStringLiteral(expr)) {
+      return expr.value;
+    }
+
+    // 3. Template literal: css={`wi-${data.width} co-red`}
+    if (t.isTemplateLiteral(expr)) {
+      // If ANY `${...}` is dynamic (like `data.width`), fail and skip!
+      if (!expr.expressions.every((e) => isStaticNode(e))) {
+        return null;
+      }
+
+      // Reconstruct static template literal string
+      let result = "";
+      expr.quasis.forEach((quasi, i) => {
+        result += quasi.value.cooked ?? "";
+        if (i < expr.expressions.length) {
+          const valNode = expr.expressions[i] as t.StringLiteral | t.NumericLiteral;
+          result += String(valNode.value);
+        }
+      });
+      return result;
+    }
+
+    // 4. Arrow function: css={x => x.co("red").width(data.width)}
+    if (t.isArrowFunctionExpression(expr)) {
+      const code = generate(expr).code;
+      const fn = new Function(`return (${code});`)();
+
+      // Run your `tryFunc` with `toStr = true`.
+      // Note: On error (e.g. `data.width` is undefined), `tryFunc` returns the original `fn`.
+      const res = tryFunc(fn, true, true);
+
+      // Reject if `tryFunc` failed (returned a function) or produced undefined/null/NaN
+      if (typeof res !== "string" || /\b(undefined|null|NaN)\b/.test(res)) {
+        return null;
+      }
+
+      return res;
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+// Shared core helper used by both JSXAttribute and CallExpression
+function processCssValueNode(
+  valueNode: t.JSXAttribute["value"],
+  state: any
+): t.StringLiteral | null {
+  const evaluated = tryEvaluateCss(valueNode);
+  if (!evaluated) return null;
+
+  if (
+    typeof evaluated === "string" &&
+    /^\.?style___[a-z0-9_]+$/i.test(evaluated.trim())
+  ) {
+    return null;
+  }
 
   state.styleCounter += 1;
-  const styleKey = `style${state.styleCounter}`;
-  const translated = internalTranslation(rawCss, `.${styleKey}`);
-
-  if (typeof translated === "string") return;
+  const styleKey = generateUniqueStyleId(state.styleCounter);
+  const translated = internalTranslation(evaluated, `.${styleKey}`);
+  console.warn("generated styleId", styleKey)
+  if (typeof translated === "string" && translated === evaluated) return null;
 
   state.extractedStyles[styleKey] = translated;
   state.hasExtractedStyles = true;
 
-  // Rewrite JSX attribute to: css={".style1"}
-  attrPath.node.value = t.jsxExpressionContainer(t.stringLiteral(`.${styleKey}`));
+  return t.stringLiteral(`.${styleKey}`);
+}
+
+// 1. Used in JSXAttribute visitor (raw JSX)
+export const cssExpression = (attrPath: NodePath<t.JSXAttribute>, state: any) => {
+  const replacement = processCssValueNode(attrPath.node.value, state);
+  if (replacement) {
+    attrPath.node.value = t.jsxExpressionContainer(replacement);
+  }
 };
 
-// 3. Called inside Program.exit to write the file & inject the import
+export const cssCallExpression = (
+  callPath: NodePath<t.CallExpression>,
+  state: any
+) => {
+  let callee = callPath.node.callee;
+
+  // Unwrap TypeScript's `(0, jsx_runtime_1.jsx)` SequenceExpression!
+  if (t.isSequenceExpression(callee)) {
+    callee = callee.expressions[callee.expressions.length - 1];
+  }
+
+  const isJsxCall =
+    (t.isIdentifier(callee) &&
+      /^(_jsx|_jsxs|_jsxDEV|jsx|jsxs|jsxDEV|createElement)$/.test(callee.name)) ||
+    (t.isMemberExpression(callee) &&
+      t.isIdentifier(callee.property) &&
+      /^(_jsx|_jsxs|_jsxDEV|jsx|jsxs|jsxDEV|createElement)$/.test(callee.property.name));
+
+  if (!isJsxCall) return;
+
+  // Props object is the 2nd argument: (0, jsx_runtime_1.jsx)(Component, { css: ... })
+  const propsArg = callPath.node.arguments[1];
+  if (!t.isObjectExpression(propsArg)) return;
+
+  for (const prop of propsArg.properties) {
+    if (
+      !t.isObjectProperty(prop) ||
+      !t.isIdentifier(prop.key) ||
+      prop.key.name !== "css"
+    ) {
+      continue;
+    }
+
+    const fakeAttrValue = t.isStringLiteral(prop.value)
+      ? prop.value
+      : t.isExpression(prop.value)
+        ? t.jsxExpressionContainer(prop.value)
+        : null;
+
+    const replacement = processCssValueNode(fakeAttrValue, state);
+    if (replacement) {
+      prop.value = replacement;
+    }
+  }
+};
+/**
+ * Called inside Program.exit to write the generated style file & inject the import
+ */
+
+const emitExtractedToApp = (programPath: NodePath<t.Program>, state: any) => {
+  // 2. User app files: inject `registerDynamicStyles({ ... })` directly into the AST
+  const registerFnId = programPath.scope.generateUidIdentifier("registerDynamicStyles");
+  const stylesAstObject = parseExpression(JSON.stringify((state.extractedStyles)));
+
+  programPath.node.body.unshift(
+    t.importDeclaration(
+      [t.importSpecifier(registerFnId, t.identifier("registerDynamicStyles"))],
+      t.stringLiteral("react-native-short-style")
+    ),
+    t.expressionStatement(t.callExpression(registerFnId, [stylesAstObject]))
+  );
+}
+
+
 export const emitExtractedStyles = (
   programPath: NodePath<t.Program>,
   state: any
 ) => {
-  const filename = state.file?.opts?.filename || "unknown.tsx";
-  const cacheDir = path.resolve(
-    process.cwd(),
-    "node_modules/.cache/styled-extract"
+  const rawFilename = state.file?.opts?.filename;
+  const fullPath = rawFilename
+    ? filePath.resolve(state.file.opts.root || process.cwd(), rawFilename)
+    : undefined;
+
+  const appRoot = state.file?.opts?.root || process.cwd();
+  const appOutputRootFilePath = filePath.join(appRoot, ".react-native-short-style-generated-style", "appGlobalExtracted.js");
+  const isLibBuild = process.env.RNSS_LIB_BUILD === "true";
+  if (!isLibBuild) {
+    emitExtractedToApp(programPath, state);
+    return;
+  }
+  if (!rawFilename || !state.extractedStyles || Object.keys(state.extractedStyles).length === 0) {
+    return;
+  }
+
+  const styleFileName = isLibBuild ? "globalExtracted.js" : "appGlobalExtracted.js";
+
+  let outputFilePath;
+
+  if (isLibBuild) {
+    // Library build: write to the library's own dist/src folder
+    const normalizedPluginDir = __dirname.replace(/\\/g, "/");
+    const distRootMatch = normalizedPluginDir.match(/^(.*?\/dist)(?:\/|$)/);
+    const distRoot = distRootMatch
+      ? distRootMatch[1]
+      : filePath.resolve(process.cwd(), "dist");
+
+    outputFilePath = filePath.join(distRoot, "src", styleFileName);
+  } else {
+    // App build: write to .../node_modules/react-native-short-style/dist/src/appGlobalExtracted.js
+    try {
+      const pkgPath = require.resolve("react-native-short-style/package.json", {
+        paths: [process.cwd(), __dirname],
+      });
+      outputFilePath = filePath.join(filePath.dirname(pkgPath), "dist", "src", styleFileName);
+    } catch (e) {
+      outputFilePath = filePath.resolve(
+        process.cwd(),
+        "node_modules",
+        "react-native-short-style",
+        "dist",
+        "src",
+        styleFileName
+      );
+    }
+  }
+
+  console.info("writing to", outputFilePath)
+  const generatedFilePath = isLibBuild ? outputFilePath : appOutputRootFilePath;
+  fs.mkdirSync(filePath.dirname(appOutputRootFilePath), { recursive: true });
+
+
+
+
+  let prevContent = {};
+  if (fs.existsSync(generatedFilePath)) {
+    try {
+      // Clear require cache first so you always read the latest version on disk
+      delete require.cache[require.resolve(generatedFilePath)];
+      prevContent = require(generatedFilePath)?.default;
+    } catch { console.warn("could not import ", generatedFilePath, "it may be empty or corrapted") }
+  }
+  let content = state.extractedStyles;// NestedStyleSheet.create(state.extractedStyles);
+  const fileContent = prevContent ?? {};
+  if (JSON.stringify(state.extractedStyles) === JSON.stringify(fileContent[fullPath]))
+    return;
+  fileContent[fullPath] = content;
+  const jsContent = `"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.default = ${JSON.stringify(fileContent, null, 2)};
+`;
+
+  fs.writeFileSync(generatedFilePath, jsContent, "utf-8");
+
+
+  //if (isLibBuild)
+  return
+  // 2. User app files: inject `registerDynamicStyles({ ... })` directly into the AST
+  const registerFnId = programPath.scope.generateUidIdentifier("registerDynamicStyles");
+  const stylesAstObject = parseExpression(JSON.stringify(state.extractedStyles));
+
+  programPath.node.body.unshift(
+    t.importDeclaration(
+      [t.importSpecifier(registerFnId, t.identifier("registerDynamicStyles"))],
+      t.stringLiteral("react-native-short-style")
+    ),
+    t.expressionStatement(t.callExpression(registerFnId, [stylesAstObject]))
   );
-  fs.mkdirSync(cacheDir, { recursive: true });
-
-  const safeName = path
-    .relative(process.cwd(), filename)
-    .replace(/[^a-zA-Z0-9]/g, "_");
-  const styleFilePath = path.join(cacheDir, `${safeName}.styles.js`);
-
-  fs.writeFileSync(
-    styleFilePath,
-    `export default ${JSON.stringify(state.extractedStyles, null, 2)};\n`,
-    "utf-8"
-  );
-
-  const styleId = programPath.scope.generateUidIdentifier("extractedStyles");
-
-  const importDecl = t.importDeclaration(
-    [t.importDefaultSpecifier(styleId)],
-    t.stringLiteral(styleFilePath)
-  );
-
-  const registerStmt = t.expressionStatement(
-    t.callExpression(t.identifier("__registerDynamicStyles"), [styleId])
-  );
-
-  programPath.node.body.unshift(importDecl, registerStmt);
 };

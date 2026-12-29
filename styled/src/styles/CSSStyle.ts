@@ -60,6 +60,28 @@ type Display =
 // If you want to allow template literal "custom extension" like your example:
 type DisplayValue = Display | (string & {});
 
+/*
+outline-style: auto;
+outline-style: none;
+outline-style: dotted;
+outline-style: dashed;
+outline-style: solid;
+outline-style: double;
+outline-style: groove;
+outline-style: ridge;
+outline-style: inset;
+outline-style: outset;
+
+
+outline-style: inherit;
+outline-style: initial;
+outline-style: revert;
+outline-style: revert-layer;
+outline-style: unset;
+
+*/
+
+type IoutlineStyle = "auto" | "none" | "dotted" | "dashed" | "solid" | "double" | "groove" | "ridge" | "inset" | "outset" | "inherit" | "initial" | "revert" | "revert-layer" | "unset";
 
 // referer refernce to a function in the ThemeContainer.przIndexovider to handle parsing/changing props
 export type CSSProps<T extends object> = T & StyledProps & { refererId?: string; }
@@ -1165,6 +1187,14 @@ export class CSSStyle extends ExtraCssStyle {
     /** Add zIndex */
     zI(value?: zIndex | null) {
         return this.add(ShortStyles.zIndex, value);
+    }
+
+    outlineStyle(value?: IoutlineStyle | null) {
+        return this.add(ShortStyles.outlineStyle, value);
+    }
+
+    ouS(value?: IoutlineStyle | null) {
+        return this.add(ShortStyles.outlineStyle, value);
     }
 
     //** override all css with this class styles*/

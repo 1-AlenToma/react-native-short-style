@@ -4,6 +4,19 @@ import { CSSStyle } from "./styles/CSSStyle"
 import * as React from "react";
 import { Portals } from "./cls";
 
+
+export interface LucideProps {
+    size?: number | string;
+    color?: string;
+    strokeWidth?: number;
+    nonScalingStroke?: boolean;
+    [key: string]: any;
+}
+
+
+
+export type LucideIcon = React.ForwardRefExoticComponent<any> | Record<string, any>;
+
 export const StyledKey = "StyledKey";
 interface NodeProps extends Record<string, any> {
     _viewId: string;
@@ -20,11 +33,11 @@ export type MethodsRecord<P> = {
 export type Prettify<T> = { [K in keyof T]: T[K] } & {};
 
 export type Generic<K extends string, V = any> = Prettify<
-  {
-    [P in K as P extends `${string}?` ? never : P]: V;
-  } & {
-    [P in K as P extends `${infer Key}?` ? Key : never]?: V;
-  }
+    {
+        [P in K as P extends `${string}?` ? never : P]: V;
+    } & {
+        [P in K as P extends `${infer Key}?` ? Key : never]?: V;
+    }
 >;
 
 
@@ -107,6 +120,15 @@ export type MouseProps = {
 
 export type CSS_String = string | ((css: CSSStyle) => CSSStyle);
 
+export type NiceTextInputProps = ReactNative.TextInputProps & StyledProps & {
+    showLoader?: boolean;
+    searchIconCss?: CSS_String;
+    containerCss?: CSS_String;
+    searchIcon?: (loading?: boolean, hasfocus?: boolean) => React.ReactElement;
+    loadingElement?: (loading?: boolean, hasfocus?: boolean) => React.ReactElement;
+    clearIcon?: (loading?: boolean, hasfocus?: boolean) => React.ReactElement;
+}
+
 export type Rule = {
     selectors: string[];
     style: Record<string, any>,
@@ -136,37 +158,33 @@ export type StyledProps = {
     inspectDisplayName?: string;
     logGeneratedCSS?: { logIdentifier?: string; }
 };
+export type IConType =
+    | 'AntDesign'
+    | 'Entypo'
+    | 'EvilIcons'
+    | 'Feather'
+    | 'FontAwesome'
+    | 'FontAwesome5'
+    | 'FontAwesome6'
+    | 'Fontisto'
+    | 'Foundation'
+    | 'Ionicons'
+    | 'MaterialCommunityIcons'
+    | 'MaterialIcons'
+    | 'Octicons'
+    | 'SimpleLineIcons'
+    | 'Zocial';
 
-type IConType = "AntDesign" | "Entypo" | "EvilIcons" | "Feather" | "FontAwesome" | "FontAwesome5" | "FontAwesome6" | "Fontisto" | "Foundation" | "Ionicons" | "MaterialCommunityIcons" | "MaterialIcons" | "Octicons" | "SimpleLineIcons" | "Zocial";
-export type IConProps = StyledProps & {
-    name: string,
-    type: IConType;
+export type IConProps = StyledProps & LucideProps & {
+    //** type is only used when using IThemeContext.icons for custom build */
+    type?: IConType | (string & {});
+    name: LucideIcon | (string & {});
+    fill?: string | OpaqueColorValue;
     color?: string | OpaqueColorValue;
     size?: number;
     borderRadius?: number;
     flash?: ColorValue;
     flashSpeed?: number;
-    /**
-     * Styles applied to the icon only
-     * Good for setting margins or a different color.
-     *
-     * @default {marginRight: 10}
-     */
-    iconStyle?: TextStyle;
-
-    /**
-     * Style prop inherited from TextProps and TouchableWithoutFeedbackProperties
-     * Only exist here so we can have ViewStyle or TextStyle
-     *
-     */
-    style?: ViewStyle | TextStyle;
-    /**
-     * Background color of the button. Can be a string or OpaqueColorValue (returned from
-     * PlatformColor(..))
-     *
-     * @default '#007AFF'
-     */
-    backgroundColor?: string | OpaqueColorValue;
 }
 
 export type ButtonProps = {
@@ -191,22 +209,23 @@ export type IThemeContext = {
      * This will always be loaded and its style could also be overridden by selected theme
      */
     defaultTheme?: { [key: string]: any };
+
     /**
         cache the parsed style, right now its cached on start, on web its smater to use somthing like 
         @react-native-async-storage/async-storage to save and retrieve the parsed styles
      */
     storage?: CSSStorage;
 
-    /** Components Icon use the icons here
+    /** Use your own custom Icons
      * for expo simple import * as Icons from "@expo/vector-icons";
-     * icons={Icons}
+     * icons={(p)=> your icons}
      */
-    icons?: Record<IConType, any>;
+    icons?: (props: IConProps) => React.ReactElement;
 
     /** Used by the parser only */
     readonly systemThemes?: Record<string, any>;
     /**
-     * this will update
+     * this will update the whole app each time a resize is made.
      */
     triggerAppUpdateOnWindowResize?: boolean;
 }
@@ -240,8 +259,9 @@ export type GlobalState = {
     containerSize: Size;
     storage: CSSStorage;
     tStorage: CSSStorage;
+    dynamicGeneratedStyle?: Record<string, any>;
     themeIndex: number;
-    icons?: Record<IConType, any>,
+    icons?: (props: IConProps) => React.ReactElement,
     portals: Portals;
     appStart: () => EventListener[];
     alertViewData: {
@@ -563,6 +583,7 @@ export type ScrollMenuProps = StyledProps & {
     horizontal?: boolean;
     selectedIndex?: number;
     onChange?: (index: number) => void;
+    animate?: boolean;
     scrollViewProps?: Omit<ScrollViewProps, "style" | "contentContainerStyle" | "horizontal">;
 }
 

@@ -7,3 +7,5 @@ export * from "./useLocalRef";
 export * from "./useId";
 export * from "./useLocalMemo";
 export * from "./useLoader";
+export * from "./styleRegistry";
+export * from "./useUpdate";

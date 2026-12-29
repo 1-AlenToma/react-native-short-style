@@ -4,14 +4,15 @@ import {
     useLocalMemo,
     useTimer
 } from "../hooks";
-import {  readAble } from "../config";
+import { readAble } from "../config";
 import { CSS_String } from "../Typse";
 import { Button } from "./Button";
-import { Icon } from './Icon';
+import { Icon, LibIcon } from './Icon';
 import StateBuilder from '../States';
 import { Platform, ViewStyle } from 'react-native';
 import * as NativeSlider from '@miblanchard/react-native-slider';
 import { globalData } from "../theme/ThemeContext";
+import { Minus, Plus } from "lucide-react-native";
 
 export const SliderView = (props: NativeSlider.SliderProps & {
     enableButtons?: boolean,
@@ -70,7 +71,7 @@ export const SliderView = (props: NativeSlider.SliderProps & {
     return (
         <View ifTrue={props.ifTrue} css={locMem(x => x.cls("_slider juc:space-between").joinRight(props.css), props.css)} style={props.style}>
             <Button css={locMem(x => x.cls("_sliderButton").joinRight(props.buttonCss), props.buttonCss)}
-                icon={locMem(<Icon type="AntDesign" size={15} color="white" name="minus" css={props.buttonIconCss} />, props.buttonIconCss)}
+                icon={locMem(<LibIcon size={15} color="white" name={Minus} css={props.buttonIconCss} />, props.buttonIconCss)}
                 ifTrue={props.enableButtons && btnValue != undefined}
                 onPressIn={locMem(() => state.sliding = true)}
                 disabled={btnValue != undefined && props.minimumValue >= btnValue}
@@ -98,7 +99,7 @@ export const SliderView = (props: NativeSlider.SliderProps & {
                 containerStyle={locMem({ ...props.containerStyle, flex: 1, width: "100%", overflow: props.enableButtons ? "hidden" : undefined, maxWidth: props.enableButtons ? (Platform.OS == "web" ? "50%" : "75%") : undefined }, props.containerStyle, props.enableButtons)}
                 onSlidingComplete={onChange} />
             <Button css={locMem(x => x.cls("_sliderButton").joinRight(props.buttonCss), props.buttonCss)}
-                icon={locMem(<Icon type="AntDesign" size={15} color="white" name="plus" css={props.buttonIconCss} />, props.buttonIconCss)}
+                icon={locMem(<LibIcon size={15} color="white" name={Plus} css={props.buttonIconCss} />, props.buttonIconCss)}
                 ifTrue={props.enableButtons && btnValue != undefined}
                 disabled={btnValue != undefined && props.maximumValue <= btnValue}
                 onPressIn={locMem(() => state.sliding = true)}

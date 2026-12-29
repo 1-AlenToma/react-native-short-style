@@ -7,9 +7,10 @@ import { Easing, Platform, ViewStyle } from "react-native";
 import { newId, optionalStyle } from "../config";
 import { ModalProps } from "../Typse";
 import { Button } from "./Button";
-import { Icon } from "./Icon";
+import { Icon, LibIcon } from "./Icon";
 import { Blur } from "./Blur";
 import { Portal } from "./Portal";
+import { X } from "lucide-react-native";
 
 
 export const Modal = (props: ModalProps) => {
@@ -81,7 +82,7 @@ export const Modal = (props: ModalProps) => {
                             <Button
                                 ifTrue={props.addCloser == true}
                                 onPress={locMem(() => toggle(false), toggle)}
-                                css={locMem(x => x.cls("sh-none", "_center").size(25, 25).baC(".co-transparent").juC("flex-end").pa(0).paL(1).boW(0))} icon={locMemo(() => <Icon type="AntDesign" name="close" size={15} />)} />
+                                css={locMem(x => x.cls("sh-none", "_center").size(25, 25).baC(".co-transparent").juC("flex-end").pa(0).paL(1).boW(0))} icon={locMemo(() => <LibIcon name={X} size={20} />)} />
                         </View>
                     </View>
                     <View inspectDisplayName="ModalContent" css={locMem(x => x.fillView().cls("ModalContent").zI(1).baC(".co-transparent").if(props.addCloser == true, x => x.maT(Platform.OS == "web" ? 5 : 10)), props.addCloser)}>

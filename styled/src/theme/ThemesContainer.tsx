@@ -1,12 +1,12 @@
 import { ThemeContext, globalData, InternalThemeContext, StyleContext } from "./ThemeContext";
 import * as React from "react";
-import { IThemeContext, Rule, Size } from "../Typse";
-import StateBuilder from "../States";
-import { newId, clearAllCss, useCurrentTheme } from "../config";
-import { View, AlertView, ToastView, TouchableOpacity, Text } from "../components";
-import { GestureResponderEvent, Platform, StyleSheet, View as NativeView, Image } from "react-native";
+import { IThemeContext, Rule } from "../Typse";
+import { useCurrentTheme } from "../config";
+import { AlertView, ToastView } from "../components";
+import { Platform, View as NativeView } from "react-native";
 import { parseSelector } from "../config/CssSelectorParser";
-import { useLocalMemo, useTimer } from "../hooks";
+import { useLocalMemo, GlobalExtracted, readDynamicStyles, useLocalRef, regDynamicData } from "../hooks";
+
 
 const StaticView = () => {
     const [, forceUpdate] = React.useState(0);
@@ -53,11 +53,11 @@ function useParseStyles(obj: Record<string, any>, selectedIndex: number): Rule[]
 
 const ThemeInternalContainer = ({ children }: any) => {
     const containerSize = React.useRef({ height: 0, width: 0, y: 0, x: 0 }).current;
-    const { locMem } = useLocalMemo();
+    const { locMem, locMemo } = useLocalMemo();
 
-    const contextValue = React.useMemo(() => ({
+    const contextValue = locMemo(() => ({
         containerSize: () => containerSize
-    }), []);
+    }));
 
     return (
         <InternalThemeContext.Provider value={contextValue}>
@@ -69,7 +69,7 @@ const ThemeInternalContainer = ({ children }: any) => {
                             containerSize.width = width;
                             containerSize.y = y;
                             containerSize.x = x;
-                            globalData.containerSize = {...containerSize};
+                            globalData.containerSize = { ...containerSize };
                         },
                     );
                 } else {
@@ -77,9 +77,14 @@ const ThemeInternalContainer = ({ children }: any) => {
                     containerSize.width = event.nativeEvent.layout.width;
                     containerSize.y = event.nativeEvent.layout.y;
                     containerSize.x = event.nativeEvent.layout.x;
-                    globalData.containerSize = {...containerSize};
+                    globalData.containerSize = { ...containerSize };
                 }
-            })} style={locMem({ backgroundColor: "transparent", flex: 1, width: "100%", height: "100%" })}>
+            })} style={locMem({
+                backgroundColor: "transparent",
+                flex: 1,
+                width: "100%",
+                height: "100%"
+            })}>
                 <StaticView />
                 <ToastView />
                 <AlertView />
@@ -97,8 +102,15 @@ const ThemeInternalContainer = ({ children }: any) => {
 
 
 export const ThemeContainer = (props: IThemeContext & { children: any }) => {
+
     globalData.useHook("window").on(() => props.triggerAppUpdateOnWindowResize === true);
+    // globalData.useBind("dynamicGeneratedStyle");
     const [injectedStyles, setInjectedStyles] = React.useState<any>(); // this is only internal for demo
+
+    const extraStyles = React.useMemo(() => {
+        return ({ ...GlobalExtracted, ...injectedStyles })
+    }, [injectedStyles]);
+
 
     React.useEffect(() => {
         let events = globalData.appStart();
@@ -114,9 +126,9 @@ export const ThemeContainer = (props: IThemeContext & { children: any }) => {
         globalData.themeIndex = props.selectedIndex;
 
     if (!globalData.icons)
-        globalData.icons = props.icons ?? {} as any;
+        globalData.icons = props.icons;
 
-    const theme = useCurrentTheme(props, injectedStyles);
+    const theme = useCurrentTheme(props, extraStyles);
     const rules = useParseStyles(theme, props.selectedIndex);
     return (
         <StyleContext.Provider value={{ rules: rules ?? [], path: [], parent: undefined }}>

@@ -5,13 +5,26 @@ With this css you wont need to devide your style across components, and style ea
 
 So like CSS you could have selectors like container > Button Text[children*='submit']:"width-100 he-20 di-flex" etc.
 
+## Installation
+
+```node
+npm install react-native-svg react-native-short-style
+
+```
+
 ## Babel.config
-`react-native-short-style` parse all `NestedStyleSheet`, `CSSStyleSheet` at build time. 
+`react-native-short-style` parse all `NestedStyleSheet`, `CSSStyleSheet` , `css` at build time. 
 that is why you will need to add `react-native-short-style/babel-style-transformer` plugins to your `build.config.js`
-here is an example with expo.
+here below is an example with expo.
 note: this is only applicable for version > `1.3.3`
 
 from ver:1.4.1 `ifTrue prop` will be transformed to. so the component will not render until `ifTrue` is not `false` `if present`.
+
+```tsx
+<Text ifTrue={isVisible}>here</Text>
+// will be transformed to 
+{isVisible ? <Text>here</Text>: null}
+```
 
 ## Mem
 `react-native-short-style` has its way to memorize value, and unlike `react` the components do not need to be mounted.
@@ -30,8 +43,9 @@ This could be used insetad of `useCallback and useMemo`. for react `useCallback 
 Note: only `locMem` and `locMemo` is used that way.
 be sure to not use those name on any other objects or functions.
 
-```js
+#### Babel.config
 
+```js
 const path = require("path");
 
 module.exports = function (api) {
@@ -59,7 +73,7 @@ App using react-native-short-style
 Working Web Demo
 [react-native-short-style](https://1-alentoma.github.io/react-native-short-style/)
 
-Additinally you could also simplify your styles like instead of background, simple do bac-red .box fl-1 op:0.5 and so on, box is a class that exist in your stylesheet.
+Additinally you could also simplify your styles like instead of background, simple do `bac-red .box fl-1 op:0.5` and so on, box is a class that exist in your stylesheet.
 
 If you see below, you also have predefines components like Modal, ActionSheet, Tabs and AlertDialog etc that you could use. See demo for more info
 
@@ -112,14 +126,12 @@ here is a predifined Components you could use, like ActionSheet, Modal etc.
   getSystemTheme
 
 } from 'react-native-short-style';
-// if you are using expo, or your use react-native-vector-icons
-import * as icons from "@expo/vector-icons";
 
 ```
 # Simple test
 
 ```ts
-import * as icons from '@expo/vector-icons';
+
 const userDefined =NestedStyleSheet.create({
   textStyle: "co-yellow pa-5 !important",
   "texto, texto Text>Text:eq-of-type(0)": "bac-green co-red .textStyle-!important",
@@ -132,15 +144,59 @@ const userDefined =NestedStyleSheet.create({
   const themes = getSystemTheme("Tailwind");
 
   // All your components have to be contained within ThemeContainer
-  <ThemeContainer icons={icons} selectedIndex={state.selectedTheme} themes={themes} defaultTheme={{...GlobalStyles, ...userDefined}}>
+  <ThemeContainer
+    selectedIndex={state.selectedTheme} 
+    themes={themes}
+    defaultTheme={{...GlobalStyles, ...userDefined}}>
 
   <View css="texto-!important he-300">
         <Text>hej jkhkjhasd <Text>test</Text></Text>
       </View>
   </ThemeContainer>
 ```
+## Icons
+
+`react-native-short-style` use `lucide-react-native` by default
+read about [lucide-react-native here](https://lucide.dev/icons/)
+```tsx
+import { Icon } from "./Icon";
+import { ArrowDown } from "lucide-react-native"
+
+<Icon name={ArrowDown} size={20} />
+
+```
+You can still override the default Icon and use your own by overriding `ThemeContainer.icons`.
+
+```tsx
+  import { Icon } from "./Icon";
+  import { ArrowDown } from "lucide-react-native";
+  import * as icons from "@expo/vector-icons";
+  import {
+  ThemeContainer,
+  CreateView
+} from 'react-native-short-style';
+    const addedIcons = {}
+  <ThemeContainer icons={(props) => {
+          if (!icons[props.type]) {
+            console.error("Icon", props.type, "notFound")
+            throw "Icon not found"
+          }
+          const TypeIcon = icons[props.type];
+          TypeIcon.displayName = TypeIcon.displayName ?? props.type;
+          // CreateView is important so it could handle css, ifTrue and other lib props etc if you ever want to use it 
+          const ICON = addedIcons[props.type] ? addedIcons[props.type] : (addedIcons[props.type] = CreateView(TypeIcon, "Icon"));
+          return <ICON {...props} />
+        }}
+    selectedIndex={state.selectedTheme} 
+    themes={themes}
+    defaultTheme={{...GlobalStyles, ...userDefined}}>
+       <Icon type="AntDesign" css={x => x.co(".co-light")} name="check" size={24} />
+    </ThemeContainer>
+
+```
 ## ThemeMatrix
 
 For to know how to use the themes for the above code, Visit [ThemeMatrix](https://github.com/1-AlenToma/react-native-short-style/blob/main/docs/themeMatrix.md)
 
 Note: some components is using settings for @expo/vector-icons 15 like FormGroup info icons, so if used below the current version then assign your own icons for ex infoIcon props
+

@@ -5,11 +5,13 @@ import { optionalStyle, setRef } from "../config";
 import { DropdownItem, DropdownListProps, DropdownRefItem, Size } from "../Typse";
 import { Modal } from "./Modal";
 import { ActionSheet } from "./ActionSheet";
-import { Icon } from "./Icon";
+import { Icon, LibIcon } from "./Icon";
 import { TabBar, TabView } from "./TabBar";
 import { VirtualScroller } from "./VirtualScroller";
-import { useLocalMemo } from "../hooks";
+import { useLocalMemo, useTimer } from "../hooks";
 import { Platform } from "react-native";
+import { ArrowDown, ArrowRight, Search } from "lucide-react-native";
+import { NiceTextInput } from "./NiceTextInput";
 
 const DropDownItemController = ({ item, index, state, props }: { props: DropdownListProps, item: DropdownItem, index: number, state: any }) => {
     const localState = StateBuilder({ selected: undefined as number | undefined }).build();
@@ -42,11 +44,14 @@ export const DropdownList = React.forwardRef<DropdownRefItem, DropdownListProps>
         index: 0,
         selectedValue: props.selectedValue,
         propsSize: undefined as Size | undefined,
+        loading: false
     }).ignore("propsSize").build();
     const { locMem, locMemo } = useLocalMemo();
+    const loaderTimer = useTimer(200)
 
     const mode = props.mode ?? "Modal";
-
+    if (state.loading)
+        loaderTimer(() => state.loading = false)
     const items = props.items.filter((item) => (state.text == "" || props.onSearch?.(item, state.text) || item.label.toLowerCase().indexOf(state.text.toLowerCase()) != -1))
     let selectedIndex = items.findIndex(x => x.value == state.selectedValue);
 
@@ -105,24 +110,30 @@ export const DropdownList = React.forwardRef<DropdownRefItem, DropdownListProps>
                         </Text>
                     </View>
                     <View css="fl:1 _center wi:30 maw:30 he:100% bac-transparent">
-                        <Icon style={locMem({
+                        <LibIcon style={locMem({
                             transform: [{
                                 rotateX: (mode == "Fold" ? "0deg" : (state.visible ? "180deg" : "0deg"))
                             }]
-                        }, state.visible)} type="AntDesign" name={mode == "Fold" ? "caretright" : "caret-down"} />
+                        }, state.visible)} name={mode == "Fold" ? ArrowRight : ArrowDown} size={15} />
                     </View>
                 </TouchableOpacity>
             </Selector>
             <Component {...componentsProps}>
                 <Text css="fos-lg fow:bold co:#CCC mab:5" ifTrue={props.placeHolder != undefined}>{props.placeHolder}</Text>
-                <View css="_formItemCenter _formItemCenterLeft mat-10 maw-95% mah-40 fld-row ali-center" ifTrue={props.enableSearch == true}>
-                    <Icon type="Ionicons" name="search" css="co-#ccc fos-25" />
-                    <TextInput
-                        css="mab:5 pa:5 bow:.5 boc:#CCC wi-90%"
+                <View css="_formItemCenter _formItemCenterLeft mat-10 maw-99% mah-40 fld-row ali-center" ifTrue={props.enableSearch == true}>
+                    <NiceTextInput
+                        css="pa:5 wi-100%"
                         placeholderTextColor={"#CCC"}
+                        showLoader={state.loading}
+                        autoFocus={Platform.OS === "web"}
                         placeholder={props.textInputPlaceHolder ?? "Search here..."}
                         defaultValue={state.text}
-                        onChangeText={locMem(txt => state.text = txt)} />
+                        onChangeText={locMem(async txt => {
+                            await state.batch(async () => {
+                                state.text = txt;
+                                state.loading = true;
+                            })
+                        })} />
                 </View>
                 <VirtualScroller
                     updateOn={props.updateOn}

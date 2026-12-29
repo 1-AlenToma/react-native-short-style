@@ -6,9 +6,10 @@ import StateBuilder from "../States";
 import { newId } from "../config";
 import { useAnimate, useLocalMemo, useTimer } from "../hooks";
 import { ProgressBar } from "./ProgressBar";
-import { Icon } from "./Icon";
+import { Icon, LibIcon } from "./Icon";
 import { Platform, StatusBar } from 'react-native';
 import { Portal } from "./Portal";
+import { TriangleExclamationPoint, Check, Info, X } from "lucide-react-native"
 
 export const ToastView = () => {
     globalData.useHook("screen", "alertViewData.toastData");
@@ -85,25 +86,25 @@ export const ToastView = () => {
         case "Error":
             typeInfo = {
                 css: `_${data.type.toLowerCase()}`,
-                icon: (<Icon type="MaterialIcons" name="error" size={30} css="co:white" />)
+                icon: (<LibIcon name={TriangleExclamationPoint} size={30} css="co:white" />)
             }
             break;
         case "Info":
             typeInfo = {
                 css: `_${data.type.toLowerCase()}`,
-                icon: (<Icon type="AntDesign" name="info-circle" size={30} css="co:white" />)
+                icon: (<LibIcon name={Info} size={30} css="co:white" />)
             }
             break;
         case "Warning":
             typeInfo = {
                 css: `_${data.type.toLowerCase()}`,
-                icon: (<Icon type="FontAwesome" name="warning" size={30} css="co:white" />)
+                icon: (<LibIcon name={TriangleExclamationPoint} size={30} css="co:white" />)
             }
             break;
         case "Success":
             typeInfo = {
                 css: `_${data.type.toLowerCase()}`,
-                icon: (<Icon type="Entypo" name="check" size={30} css="co:white" />)
+                icon: (<LibIcon name={Check} size={30} css="co:white" />)
             }
             break;
     }
@@ -126,9 +127,9 @@ export const ToastView = () => {
                 }]
             }, state.size, animate.y, globalData.window.width, data.position)} css={locMem(x => x.cls("_toast").joinRight(typeInfo.css).zI(999).joinRight(data.css), data.css, typeInfo.css)}>
             <View>
-                <View css={locMem(x => x.cls("_abc").fl(1).fillView().pos(0, 0).zI(3).juC("flex-start").alI("flex-end").baC(".co-transparent"))}>
+                <View css={locMem(x => x.cls("_abc").fl(1).fillView().to(0).ri(5).zI(3).juC("flex-start").alI("flex-end").baC(".co-transparent"))}>
                     <TouchableOpacity onPress={locMem(() => state.visible = false)} css="wi-15">
-                       {data.closeIcon ?? <Icon type="AntDesign" css="co:white" name="close" size={15} />}
+                        {data.closeIcon ?? <LibIcon css="co:white" name={X} size={20} />}
                     </TouchableOpacity>
                 </View>
                 <View ifTrue={data.icon != undefined || typeInfo.icon != undefined} css="fl:1 maw:40 zi:1 bac:transparent">

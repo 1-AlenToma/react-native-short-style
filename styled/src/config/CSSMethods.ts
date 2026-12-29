@@ -43,35 +43,27 @@ export const eqString = (a: string, b: string) => {
 }
 
 const ids = new Set<string>();
-
 let lastReset = Date.now();
+
+const MIN_RAND = 1e12;
+const RANGE_RAND = 9e12;
 
 export const newId = (): string => {
     const now = Date.now();
 
-    // Clear every minute
-    if (now - lastReset > 60_000) {
+    if (now - lastReset > 60_000 || ids.size >= 2000) {
         ids.clear();
         lastReset = now;
     }
 
     let id: string;
-
     do {
         id =
             now.toString(36) +
-            Math.floor(
-                Math.pow(10, 12) +
-                Math.random() * 9 * Math.pow(10, 12)
-            ).toString(36);
+            Math.floor(MIN_RAND + Math.random() * RANGE_RAND).toString(36);
     } while (ids.has(id));
 
-    if (ids.size >= 2000) {
-        ids.clear();
-    }
-
     ids.add(id);
-
     return id;
 };
 

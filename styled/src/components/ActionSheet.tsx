@@ -113,8 +113,7 @@ export const ActionSheet = (props: ActionSheetProps) => {
                     if (props.lazyLoading)
                         state.show = show;
                 });
-            }
-            , animating.isAnimating || !state.refItem.loaded ? 0 : undefined);
+            }, animating.isAnimating || !state.refItem.loaded ? 0 : undefined);
     }
 
     const screenSizeUpdated = () => {
@@ -136,21 +135,19 @@ export const ActionSheet = (props: ActionSheetProps) => {
             screenSizeUpdated();
     }, [state.size])
 
-    // Run the animation whenever the internal visibility actually shifts
     React.useEffect(() => {
         toggle(props.isVisible);
-    }, [props.isVisible]);
+    }, [props.isVisible])
 
     React.useEffect(() => {
-        if (!state.refItem.loaded && state.isVisible) {
-            toggle(true);
+        if (state.isVisible && props.isVisible) {
+            loadedtimer(() => {
+                if (state.isVisible && props.isVisible && !state.refItem.loaded) {
+                    state.refItem.loaded = true;
+                    toggle(true);
+                }
+            }, 10);
         }
-        loadedtimer(() => {
-            if (state.isVisible) {
-                state.refItem.loaded = true;
-                toggle(true);
-            }
-        }, 50);
     }, [state.isVisible, position, state.size])
 
 
@@ -158,7 +155,7 @@ export const ActionSheet = (props: ActionSheetProps) => {
         return x => x.joinLeft("zi-5 maw-99% ._overflow mat-5 bac-transparent").joinRight(props.css).zI(5).importantValue();
     }, props.css);
 
-    const handle = state.isVisible && locMemo(() => {
+    const handle = locMemo(() => {
         const handleStyle: any = {};
         if (!isVertical && position == "Left")
             handleStyle.right = 8;

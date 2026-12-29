@@ -42,7 +42,7 @@ export const internalTranslation = (css: string, selector: string) => {
                 if (typeof value === "string" && /^(undefined|null)$/i.test(value)) {
                     value = undefined;
                 } else if (kValue.isClassName) {
-                    _css += ` ${token}${kValue.important ? "-!important" : ""}`;
+                    _css += ` ${token}`;
                     continue;
                 }
 
@@ -63,7 +63,11 @@ export const internalTranslation = (css: string, selector: string) => {
 
             _css += ` ${token}`;
         }
+        if (globalImportant)
+            _css += `${_css.trim()} !important`;
+        return _css.trim();
 
+        /*
         _css = _css.trim();
         const cleanedItems = ValueIdentity.splitCss(_css, true) ?? [];
         const style: Record<string, any> = { important: { hasCls: false }, hasCls: false };
@@ -103,7 +107,15 @@ export const internalTranslation = (css: string, selector: string) => {
         if (!style.hasCls) delete style.hasCls;
         if (!hasKeys(style.important)) delete style.important;
         // console.info("Internal parsedType", css, "style", style)
-        return style;
+
+        for (let key in style) {
+            if (key == "hasCls") continue;
+            if (style[key] !== "_cls") {
+                return style;
+            }
+
+        }*/
+        return css;
     } catch (e) {
         console.error("CSS translation Error", e, css);
         return css;
@@ -120,9 +132,9 @@ export const checkNumber = (value: string): any => {
     return value;
 };
 
-export const tryFunc = (value: any, toStr?: boolean) => {
+export const tryFunc = (value: any, toStr?: boolean, notStyleSheet?: boolean) => {
     try {
-        value = value(new CSSStyleSheetStyle()) as any;
+        value = !notStyleSheet ? value(new CSSStyleSheetStyle()) as any : value(new CSSStyle());
         if (toStr && value)
             return value.toString().trim();
         return value;

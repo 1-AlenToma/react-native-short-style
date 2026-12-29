@@ -92,7 +92,8 @@ export const StylesAttributes = [
   "translateY",
   "width",
   "writingDirection",
-  "zIndex"
+  "zIndex",
+  "outlineStyle"
 ]
 
 export const ShortCSS =
@@ -436,7 +437,9 @@ export const ShortCSS =
   zindex: 'zIndex',
   zi: 'zIndex',
   outlineStyle: "outlineStyle",
-  ouS: "outlineStyle"
+  ouS: "outlineStyle",
+  ous: "outlineStyle",
+  outlinestyle: "outlineStyle"
 }
 
 
@@ -446,6 +449,8 @@ export const ShortStyles = {
   poE: "pointerEvents",
   outlineStyle: "outlineStyle",
   ouS: "outlineStyle",
+  ous: "outlineStyle",
+  outlinestyle: "outlineStyle",
   "textTransform": "textTransform",
   "alignContent": " alignContent:",
   "alC": " alignContent:",
@@ -630,7 +635,7 @@ export const ShortStyles = {
   "writingDirection": " writingDirection:",
   "wrD": " writingDirection:",
   "zIndex": " zIndex:",
-  "zI": " zIndex:"
+  "zI": " zIndex:",
 }
 
 

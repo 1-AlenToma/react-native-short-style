@@ -4,8 +4,9 @@ import { CheckBoxListProps, CheckBoxProps } from "../Typse";
 import { FormGroup } from "./FormGroup";
 import { View, Text, TouchableOpacity, AnimatedView } from "./ReactNativeComponents";
 import { newId, optionalStyle } from "../config";
-import { Icon } from "./Icon";
+import { Icon, LibIcon } from "./Icon";
 import { useAnimate, useLocalMemo } from "../hooks";
+import { Check, Circle } from "lucide-react-native";
 type CheckBoxListContext = {
     onChange: (checked: boolean, id: string) => void;
     add: (id: string, checked: boolean) => boolean;
@@ -187,7 +188,7 @@ export const CheckBox = (props: Omit<CheckBoxProps, "selectionType">) => {
                 }, disabled, props.onPress)}>
                 <Text ifTrue={props.label != undefined && labelPostion == "Left"} css="fos-sm">{props.label}</Text>
                 <View style={locMemo(() => ({ backgroundColor: color(state.checked) }), state.checked)} css={`_checkBox_${labelPostion}`} >
-                    <Icon ifTrue={state.checked} type="AntDesign" css={locMem(x => x.co(".co-light"))} name="check" size={24} />
+                    <LibIcon ifTrue={state.checked} css={locMem(x => x.co(".co-light"))} name={Check} size={24} />
                 </View>
                 <Text ifTrue={props.label != undefined && labelPostion == "Right"} css="fos-sm">{props.label}</Text>
             </TouchableOpacity>
@@ -200,7 +201,7 @@ export const CheckBox = (props: Omit<CheckBoxProps, "selectionType">) => {
                 }, state.checked, disabled, selectionType)}>
                 <Text ifTrue={props.label != undefined && labelPostion == "Left"} css="fos-sm">{props.label}</Text>
                 <View style={locMem({ borderRadius: 24, backgroundColor: "transparent" })} css={`_checkBox_${labelPostion}`}>
-                    <Icon ifTrue={state.checked} size={21} type="MaterialCommunityIcons" name="checkbox-blank-circle" color={color(true)} />
+                    <LibIcon ifTrue={state.checked} size={21} name={Circle} fill={color(true)} color={color(true)} />
                 </View>
                 <Text ifTrue={props.label != undefined && labelPostion == "Right"} css="fos-sm">{props.label}</Text>
             </TouchableOpacity>

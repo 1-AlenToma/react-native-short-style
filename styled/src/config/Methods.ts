@@ -1,5 +1,5 @@
 import css_translator, { clearAll } from "../styles/cssTranslator";
-import {serilizeCssStyle} from "../styles/csstranslateFuncs";
+import { serilizeCssStyle } from "../styles/csstranslateFuncs";
 import { defaultTheme, ComponentsStyles } from "../theme/DefaultStyle";
 import { globalData } from "../theme/ThemeContext";
 import { AlertViewAlertProps, AlertViewProps, IThemeContext, Size, StyledKey, ToastProps } from "../Typse";
@@ -7,6 +7,7 @@ import { CSSStyle } from "../styles/CSSStyle"
 import { PlatformStyleSheet } from "../theme/PlatformStyles";
 import React from "react";
 import { MeasureOnSuccessCallback, View } from "react-native";
+import { regDynamicData } from "../hooks/styleRegistry";
 
 
 
@@ -72,17 +73,26 @@ export const useCurrentTheme = (context: IThemeContext, injectedStyle?: any) => 
     const key = `${StyledKey}${context.selectedIndex}`;
     const themes = React.useRef({}).current;
     const injectedStyles = React.useRef();
-    const changed = injectedStyle !== injectedStyles.current || __DEV__ || !themes[context.selectedIndex];
+    const dynamicAddedStyle = React.useRef(globalData.dynamicGeneratedStyle);
+    const changed = injectedStyle !== injectedStyles.current || __DEV__ || !themes[context.selectedIndex] || globalData.dynamicGeneratedStyle !== dynamicAddedStyle.current;
     if (changed) {
         injectedStyles.current = injectedStyle;
         if (changed && context.themes.length > 0) {
             let thisTheme = themeStyle();
-            let selectedTheme = serilizeCssStyle(context.defaultTheme, context.themes[context.selectedIndex], ComponentsStyles, injectedStyle ?? {});
+            let selectedTheme = serilizeCssStyle(context.defaultTheme, context.themes[context.selectedIndex], ComponentsStyles, injectedStyle ?? {}, globalData.dynamicGeneratedStyle ?? {});
             themes[context.selectedIndex] = { ...thisTheme, ...selectedTheme }
         }
 
         globalData.storage.set(key, themes[context.selectedIndex])
     }
+    React.useEffect(() => {
+        return regDynamicData(() => {
+            dynamicAddedStyle.current = globalData.dynamicGeneratedStyle;
+            Object.assign(globalData.storage.get(key) ?? {}, globalData.dynamicGeneratedStyle)
+        })
+    })
+
+    //console.log("All style", globalData.storage.get(key))
     return globalData.storage.get(key);
 }
 

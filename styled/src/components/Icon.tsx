@@ -1,40 +1,61 @@
 import * as React from "react";
 import { IConProps } from "../Typse";
-import { CreateView } from "./helper";
+import { CreateView, CreateViewWithMem } from "./helper";
 import { useLocalMemo, useTimer } from "../hooks";
 import { flatStyle } from "../config";
 import { globalData } from "../theme/ThemeContext";
+import { ColorValue } from "react-native";
 
-let styledItems = {};
-export const Icon = (props: IConProps) => {
-    const [flash, setFlash] = React.useState<any>(undefined);
+// Use a WeakMap so component references are cached cleanly without string collisions
+const styledItems = new WeakMap<any, React.ComponentType<any>>();
+
+export const Icon = ({ flash, flashSpeed, ...props }: IConProps) => {
+    const [xflash, setFlash] = React.useState<ColorValue | undefined>(undefined);
     const { locMemo } = useLocalMemo();
-    const timer = useTimer(props.flashSpeed ?? 1000);
-    let TypeIcon = globalData.icons[props.type];
-    if (props.flash && TypeIcon)
+    const timer = useTimer(flashSpeed ?? 1000);
+
+    if (!(props as any).internal && globalData.icons) {
+        return globalData.icons(props);
+    }
+
+    const TypeIcon: any = props.name;
+
+    if (flash && TypeIcon) {
         timer(() => {
-            if (flash != props.flash)
-                setFlash(props.flash)
-            else setFlash(props.color)
-        })
+            setFlash((prev) => (prev !== flash ? flash : props.color));
+        });
+    }
 
-    let stl: any = locMemo(() => {
-        let d = flatStyle(props.style);
-        if (flash)
-            d.color = flash;
+    const activeColor = xflash ?? props.color;
+
+    const stl: any = locMemo(() => {
+        const d = flatStyle(props.style);
+        if (activeColor) {
+            d.color = activeColor;
+        }
         return d;
-    }, props.style, flash);
+    }, props.style, activeColor);
 
-    if (TypeIcon == undefined) {
-        console.warn(`Icon type ${props.type} not found`, "please set ThemeContainer.icons to your exported icons");
+    if (!TypeIcon) {
+        if (__DEV__) {
+            console.warn(
+                `[Icon] Icon component not provided. Pass a LucideIcon to "name" or set ThemeContainer.icons.`
+            );
+        }
         return null;
     }
-    TypeIcon.displayName = props.type;
-    let Ico: (props: IConProps) => React.ReactNode = styledItems[props.type] ?? (styledItems[props.type] = CreateView<any, any>(TypeIcon, "Icon"));
-    // console.log(Ico, props.type)
 
+    // Cache per LucideIcon component reference using WeakMap
+    let Ico = styledItems.get(TypeIcon);
+    if (!Ico) {
+        TypeIcon.displayName = TypeIcon.displayName || props.type || "Icon";
+        Ico = CreateViewWithMem<any, any>(TypeIcon, "Icon");
+        styledItems.set(TypeIcon, Ico);
+    }
 
-    return (
-        <Ico {...props} style={stl} />
-    );
+    return <Ico {...props} color={activeColor} style={stl} />;
 };
+
+export const LibIcon = (props: IConProps) => {
+    return <Icon {...props} internal={"true"} />
+}

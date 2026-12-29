@@ -5,7 +5,6 @@ module.exports = function (api) {
 
   return {
     presets: ["babel-preset-expo"],
-    plugins: ["react-native-short-style/babel-style-transformer"],
-
+    plugins: ["react-native-short-style/babel-style-transformer"]
   };
 };

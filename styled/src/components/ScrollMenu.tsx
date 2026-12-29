@@ -61,7 +61,7 @@ export const ScrollMenu = React.memo<ScrollMenuProps>((props) => {
     }, [props.selectedIndex]);
 
     state.useEffect(() => {
-        scrollto();
+        scrollto(props.animate ?? false);
         props.onChange?.(state.selectedIndex);
     }, "selectedIndex")
 
@@ -102,7 +102,7 @@ export const ScrollMenu = React.memo<ScrollMenuProps>((props) => {
                 }, scrollto)}>
                 {
                     props.children.map((x, i) => (
-                        <View key={i} style={itemStyle} css="fl-1 scrollMenuItem">
+                        <View key={i} style={itemStyle} css="fl-1 bac-transparent scrollMenuItem">
                             {x}
                         </View>
                     ))

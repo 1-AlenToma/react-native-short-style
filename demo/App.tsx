@@ -1,5 +1,4 @@
 import { StatusBar } from 'expo-status-bar';
-
 import {
   ThemeContainer,
   Text,
@@ -12,7 +11,9 @@ import {
   Collabse,
   Loader,
   ToolTip,
-  getSystemTheme
+  getSystemTheme,
+  CreateView,
+  NiceTextInput
 } from 'react-native-short-style';
 import buildState from "react-smart-state";
 import GlobalStyles from './components/GlobalStyles';
@@ -26,6 +27,7 @@ const userDefined = {
   "virtualItemSelector:not(>:has(selectedValue)):nth(even) *": x => x.baC("black").co("white").foW("bold").importantAll(),
 }
 
+const addedIcons = {};
 const themes = getSystemTheme("Tailwind");
 
 export default function App() {
@@ -46,16 +48,30 @@ export default function App() {
 
   return (
     <>
-      <ThemeContainer icons={icons} selectedIndex={state.selectedTheme} themes={themes} defaultTheme={{ ...GlobalStyles, ...userDefined }}>
-        {debug ? (<View css="texto-!important">
+      <ThemeContainer
+        selectedIndex={state.selectedTheme}
+        themes={themes}
+        icons={(props) => {
+          if (!icons[props.type]) {
+            console.error("Icon", props.type, "notFound")
+            throw "Icon not found"
+          }
+          const TypeIcon = icons[props.type];
+          TypeIcon.displayName = TypeIcon.displayName ?? props.type;
+          // CreateView is important so it could handle css, ifTrue and other lib props etc if you ever want to use it 
+          const ICON = addedIcons[props.type] ? addedIcons[props.type] : (addedIcons[props.type] = CreateView(TypeIcon, "Icon"));
+          return <ICON {...props} />
+        }}
+        defaultTheme={{ ...GlobalStyles, ...userDefined }}>
+        {debug ? (<View css={x => x.join("texto-!important wi-100%").co(".co-blue900").importantAll()}>
           <Text>hej jkhkjhasd <Text>test</Text></Text>
         </View>) : (
-          <TabBar lazyLoading={true} position='Bottom'
+          <TabBar lazyLoading={true} css="wi-100% fl-1" position='Bottom'
             header={{
               selectedIconStyle: "color:red",
               style: x => x.baC("#ffffff"),
               textStyle: x => x.co("#000").paL(5),
-              menuItemStyle:"fld-row",
+              menuItemStyle: "",
               overlayStyle: {
                 content: x => x.baC("#8a88ee").op(.4)
               }
@@ -73,9 +89,15 @@ export default function App() {
                 <Block title="Theme Example">
                   <Button icon={<Icon type="Entypo" name="add-user" color="red" />} disabled={false} onPress={() => state.selectedTheme = state.selectedTheme == 0 ? 1 : 0} text="Toggle Theme" />
                 </Block>
-
                 <ProgressView />
                 <InputForm />
+              </BlockContainer>
+
+              <BlockContainer>
+                <Block title="NiceText">
+
+                  <NiceTextInput />
+                </Block>
               </BlockContainer>
               <BlockContainer>
                 <PlayGround />
@@ -112,7 +134,7 @@ export default function App() {
             </TabView>
             <TabView title='Modal & Alert' icon={{ type: "Entypo", name: "popup", size: 20, css: "co:#000" }}>
               <ModalView />
-              <StatusBar style="auto" />
+              
             </TabView>
             <TabView disableScrolling={true} title="Moving Ball" icon={{ type: "MaterialCommunityIcons", name: "gamepad-circle", size: 20, css: "co:#000" }}>
               <MovingBall />
@@ -123,6 +145,7 @@ export default function App() {
           </TabBar>
         )}
       </ThemeContainer>
+      <StatusBar style="auto" />
     </>
   );
 }

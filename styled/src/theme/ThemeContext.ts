@@ -70,6 +70,7 @@ export const globalData = StateBuilder<GlobalState>(() => ({
     panEnabled: true,
     icons: undefined,
     themeIndex: 0,
+    dynamicGeneratedStyle: {},
     containerSize: { height: 0, width: 0, y: 0, x: 0 },
     portals: portals,
     alertViewData: {
@@ -129,5 +130,6 @@ export const globalData = StateBuilder<GlobalState>(() => ({
     "storage",
     "tStorage",
     "containerSize",
+    "dynamicGeneratedStyle",
     "icons")
     .globalBuild();

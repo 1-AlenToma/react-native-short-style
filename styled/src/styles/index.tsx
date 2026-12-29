@@ -12,9 +12,9 @@ import NestedStyleSheet from "./NestedStyleSheet";
 import CssStyleSheet from "./CssStyleSheet";
 import cssTranslator, { clearCss } from "./cssTranslator";
 import { IParent } from "../Typse";
-import {useStyled, PositionContext} from "../hooks/useStyle";
-import {useLocalRef} from "../hooks/useLocalRef";
-import {useLocalMemo} from "../hooks/useLocalMemo";
+import { useStyled, PositionContext } from "../hooks/useStyle";
+import { useLocalRef } from "../hooks/useLocalRef";
+import { useLocalMemo } from "../hooks/useLocalMemo";
 
 export class CMBuilder {
     __name: string;
@@ -202,6 +202,7 @@ export class CMBuilder {
             }, _css, themeContext.systemThemes) ?? {} as any)
         };
 
+
         //**
         // style.important override cssStyle and cssStyle.important override the style.important
         // and style tag override all */
@@ -228,6 +229,30 @@ export class CMBuilder {
 
         if (props.logGeneratedCSS && __DEV__)
             console.info(`generated log for:`, props.logGeneratedCSS.logIdentifier, "generatedStyles:", styles);
+
+        // good to detect errors in style
+        /*const hasBadStyle = (styleInput) => {
+            if (!styleInput) return false;
+            if (Array.isArray(styleInput)) return styleInput.some(hasBadStyle);
+            if (typeof styleInput === 'object') {
+                return Object.keys(styleInput).some(
+                    (key) => key.includes('co-transparent') || key.includes(':')
+                );
+            }
+            return false;
+        };
+
+        if (hasBadStyle(styles)) {
+            console.warn('Found malformed style:', {
+                styles,
+                cssStyle,
+                fullPath,
+                componentParent,
+                props
+            });
+            console.trace(); // Prints the exact component call stack
+        }*/
+
         return (
             <StyleContext.Provider
                 value={{

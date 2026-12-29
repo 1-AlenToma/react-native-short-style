@@ -59,8 +59,11 @@ class NestedStyleSheet {
 
     for (let k in oItem) {
       let value = oItem[k];
-      if (value && typeof value === "string")
+      if (value && typeof value === "string") {
+        console.info("Before:", oItem[k])
         oItem[k] = internalTranslation(value, k);
+        console.info("After:", oItem[k])
+      }
     }
     //console.log("parsed nestedStyleSheet", oItem)
     return oItem;

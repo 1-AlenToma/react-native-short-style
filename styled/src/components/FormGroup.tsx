@@ -1,9 +1,10 @@
 import * as React from "react";
 import { View, Text } from "./ReactNativeComponents";
 import { FormGroupProps, FormItemProps } from "../Typse";
-import { Icon } from "./Icon";
+import { Icon, LibIcon } from "./Icon";
 import { ToolTip } from "./ToolTip";
 import { useLocalMemo } from "../hooks";
+import { Info } from "lucide-react-native"
 
 const ForGroupContext = React.createContext<{ labelPosition: string }>({} as any)
 
@@ -26,7 +27,7 @@ export const FormItem = (props: FormItemProps) => {
                     </View>
                     <ToolTip postion="Top" containerStyle={"po:relative le:1"} ifTrue={props.info != undefined && labelPosition == "Top"} text={props.info}>
                         {
-                            props.infoIcon ? (props.infoIcon) : (<Icon type="FontAwesome" name="info-circle" size={15} />)
+                            props.infoIcon ? (props.infoIcon) : (<LibIcon name={Info} size={15} />)
                         }
                     </ToolTip>
                 </View>
@@ -35,7 +36,7 @@ export const FormItem = (props: FormItemProps) => {
                 </View>
                 <ToolTip postion="Top" containerStyle={"po:relative le:1"} ifTrue={props.info != undefined && labelPosition != "Top"} text={props.info}>
                     {
-                        props.infoIcon ? (props.infoIcon) : (<Icon type="FontAwesome" name="info-circle" size={15} />)
+                        props.infoIcon ? (props.infoIcon) : (<LibIcon name={Info} size={15} />)
                     }
                 </ToolTip>
             </View>

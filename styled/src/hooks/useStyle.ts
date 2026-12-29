@@ -294,7 +294,7 @@ export function useStyled(
                         }
                     } else {
                         const isWholeImportant = (rule.style as any)["!important"] === true;
-                        const style = resolveCls(rule.style, systemTheme, "userStyle");
+                        const style = rule.style;
 
                         for (const [key, value] of Object.entries(style)) {
                             if (key === "!important") continue;
@@ -318,7 +318,9 @@ export function useStyled(
                 }
             }
 
-            return { ...merged, important };
+            const resultStyle: any = { ...merged, important };
+        
+            return resultStyle;
         } catch (e) {
             console.error("useStyled error:", e);
             throw e;

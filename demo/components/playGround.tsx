@@ -7,7 +7,7 @@ export const PlayGround = () => {
     const state = StateManagment({
         // Formatted valid stringified object layout for JSON.parse compatibility
         value: JSON.stringify({
-            "txtContainer": "fl-1 wi-100% he-300",
+            "txtContainer": "fl-1 wi-100% he-300 backgroundColor:.co-transparent",
             "txt": "fow-bold",
             "txtContainer > Text:first-child": ".txt co-red",
             "txtContainer > Text:eq(1)": ".txt co-yellow",
@@ -23,15 +23,15 @@ export const PlayGround = () => {
             // Overwrite styling map references dynamically
             themeContext.injectStyle(parsedJSON)
             console.log("Parsed Style PlayGround:", parsedJSON);
-           // console.warn("translatedCss", cssTranslator("co-blue fow-normal-!important .txt",parsedJSON))
+            // console.warn("translatedCss", cssTranslator("co-blue fow-normal-!important .txt",parsedJSON))
             state.error = "";
         } catch (e) {
             state.error = e.toString();
         }
     }, [state.value]);
-
+    const test = "";
     return (
-        <View css="fl-1 miw-369 ma-20">
+        <View css="fl-1 miw-369 ma-20 ">
             <Text css="title">Live Test Example</Text>
 
             <View css="fl-1">
@@ -42,7 +42,7 @@ export const PlayGround = () => {
                 <TextInput
                     defaultValue={state.value}
                     css="he-200 bow-1 bor-5 pa-5"
-                    
+
                     multiline={true}
                     onChangeText={txt => { state.value = txt; }}
                 />
@@ -51,8 +51,8 @@ export const PlayGround = () => {
             <Text css="title">Result</Text>
             {/* Injecting dynamically updated CSS classes compiled styles map */}
             <View css="he-100">
-                <Text css="co-blue">{`<View css="txtContainer mal-30">`}</Text>
-                <View css="txtContainer mal-30">
+                <Text css={`co-blue`}>{`<View css="txtContainer mal-30">`}</Text>
+                <View css={`txtContainer mal-30${test}`}>
                     <Text>first-child text</Text>
                     <Text>secound-child text</Text>
                     <Text>last-child text</Text>
