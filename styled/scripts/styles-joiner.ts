@@ -1,7 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { transformFileSync } from "@babel/core";
-import styleTransformer from "../babel-style-transformer";
+import { LibStyle } from "../src/theme/PlatformStyles";
 import { defaultTheme, ComponentsStyles } from "../src/theme/DefaultStyle";
 
 let serilizeTheme = undefined;
@@ -76,7 +75,7 @@ const key = "style-joiner.ts";
 let data = { ...generatedStyles }
 let subData = { ...themeStyle(), ...ComponentsStyles };
 data[key] = subData;
-data = readDynamicStyles({}, data);
+data = readDynamicStyles({}, data, LibStyle);
 const jsContent = `"use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.default = ${JSON.stringify(data, null, 2)};

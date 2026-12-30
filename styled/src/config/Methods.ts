@@ -3,7 +3,6 @@ import { serilizeCssStyle } from "../CSS/CSSTranslateFuncs";
 import { globalData } from "../theme/ThemeContext";
 import { AlertViewAlertProps, AlertViewProps, IThemeContext, Size, StyledKey, ToastProps } from "../Typse";
 import { CSSStyle } from "../CSS/CSSStyle"
-import { PlatformStyleSheet } from "../theme/PlatformStyles";
 import React, { useRef } from "react";
 import { Platform, View } from "react-native";
 import { regDynamicData } from "../hooks/styleRegistry";
@@ -77,9 +76,8 @@ export const useCurrentTheme = (context: IThemeContext, dynamicThemes?: any, inj
     if (changed) {
         injectedStyles.current = injectedStyle;
         if (changed && context.themes.length > 0) {
-            let thisTheme = getPlatformStyleSheet(Platform.OS);
             let selectedTheme = serilizeCssStyle(context.defaultTheme, context.themes[context.selectedIndex], injectedStyle ?? {}, globalData.dynamicGeneratedStyle ?? {});
-            themes[context.selectedIndex] = { ...dynamicThemes, ...thisTheme, ...selectedTheme }
+            themes[context.selectedIndex] = { ...dynamicThemes, ...selectedTheme }
         }
     }
 
@@ -123,10 +121,6 @@ let serilizeTheme = undefined;
     serilizeTheme = style;
     return style;
 }*/
-
-export const getPlatformStyleSheet = (OS: "ios" | "android" | "windows" | "macos" | "web") => {
-    return PlatformStyleSheet[OS.toLowerCase()] ?? PlatformStyleSheet["default"];
-}
 
 
 export const ifSelector = (item?: boolean | Function) => {
