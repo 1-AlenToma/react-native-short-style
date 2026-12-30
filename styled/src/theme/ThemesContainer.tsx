@@ -107,15 +107,8 @@ export const ThemeContainer = (props: IThemeContext & { children: any }) => {
     // globalData.useBind("dynamicGeneratedStyle");
     const [injectedStyles, setInjectedStyles] = React.useState<any>(); // this is only internal for demo
 
-    const extraStyles = React.useMemo(() => {
-        return ({ ...GlobalExtracted, ...injectedStyles })
-    }, [injectedStyles]);
-
-
     React.useEffect(() => {
         let events = globalData.appStart();
-        if (props.storage)
-            globalData.storage = props.storage as any;
         return () => events.forEach(x => x?.remove?.());
     }, []);
 
@@ -125,10 +118,10 @@ export const ThemeContainer = (props: IThemeContext & { children: any }) => {
     if (globalData.themeIndex !== props.selectedIndex)
         globalData.themeIndex = props.selectedIndex;
 
-    if (!globalData.icons)
+    if (props.icons && props.icons !== globalData.icons)
         globalData.icons = props.icons;
 
-    const theme = useCurrentTheme(props, extraStyles);
+    const theme = useCurrentTheme(props, GlobalExtracted, injectedStyles);
     const rules = useParseStyles(theme, props.selectedIndex);
     return (
         <StyleContext.Provider value={{ rules: rules ?? [], path: [], parent: undefined }}>

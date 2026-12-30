@@ -85,8 +85,8 @@ export const ToolTip = React.forwardRef<ToolTipRef, ToolTipProps>((props, ref) =
         })} style={style.o} css={locMem(x => x.joinRight(style.c), style.c)}>
             {props.children}
             <Portal id={state.id} visible={state.visible && state.pos != undefined}>
-                <Blur ifTrue={props.blurBackground === true} />
-                <View css={locMem(x => x.fillView().maW("95%").cls("_abc").pos(0, 0).baC(".co-transparent").zI(300))}>
+                <Blur css="zi-300" ifTrue={props.blurBackground === true} />
+                <View css={locMem(x => x.fillView().maW("95%").cls("_abc").pos(0, 0).baC(".co-transparent").zI(301))}>
                     <Blur css="zi:1 bac:transparent" onPress={locMem(() => state.visible = false)} />
                     <View onLayout={locMem(({ nativeEvent }) => {
                         if (!state.toolTipSize && state.visible) {

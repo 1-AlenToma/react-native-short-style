@@ -1,12 +1,11 @@
 import { css_translator, clearAll } from "../CSS/CSSTranslator";
 import { serilizeCssStyle } from "../CSS/CSSTranslateFuncs";
-import { defaultTheme, ComponentsStyles } from "../theme/DefaultStyle";
 import { globalData } from "../theme/ThemeContext";
 import { AlertViewAlertProps, AlertViewProps, IThemeContext, Size, StyledKey, ToastProps } from "../Typse";
 import { CSSStyle } from "../CSS/CSSStyle"
 import { PlatformStyleSheet } from "../theme/PlatformStyles";
-import React from "react";
-import { MeasureOnSuccessCallback, Platform, View } from "react-native";
+import React, { useRef } from "react";
+import { Platform, View } from "react-native";
 import { regDynamicData } from "../hooks/styleRegistry";
 
 
@@ -69,7 +68,7 @@ export const renderCss = (css: string, style: any) => {
 
 
 
-export const useCurrentTheme = (context: IThemeContext, injectedStyle?: any) => {
+export const useCurrentTheme = (context: IThemeContext, dynamicThemes?: any, injectedStyle?: any) => {
     const key = `${StyledKey}${context.selectedIndex}`;
     const themes = React.useRef({}).current;
     const injectedStyles = React.useRef();
@@ -78,13 +77,12 @@ export const useCurrentTheme = (context: IThemeContext, injectedStyle?: any) => 
     if (changed) {
         injectedStyles.current = injectedStyle;
         if (changed && context.themes.length > 0) {
-            let thisTheme = themeStyle();
-            let selectedTheme = serilizeCssStyle(context.defaultTheme, context.themes[context.selectedIndex], ComponentsStyles, injectedStyle ?? {}, globalData.dynamicGeneratedStyle ?? {});
-            themes[context.selectedIndex] = { ...thisTheme, ...selectedTheme }
+            let thisTheme = getPlatformStyleSheet(Platform.OS);
+            let selectedTheme = serilizeCssStyle(context.defaultTheme, context.themes[context.selectedIndex], injectedStyle ?? {}, globalData.dynamicGeneratedStyle ?? {});
+            themes[context.selectedIndex] = { ...dynamicThemes, ...thisTheme, ...selectedTheme }
         }
-
-        globalData.storage.set(key, themes[context.selectedIndex])
     }
+
     React.useEffect(() => {
         return regDynamicData(() => {
             dynamicAddedStyle.current = globalData.dynamicGeneratedStyle;
@@ -93,7 +91,7 @@ export const useCurrentTheme = (context: IThemeContext, injectedStyle?: any) => 
     })
 
     //console.log("All style", globalData.storage.get(key))
-    return globalData.storage.get(key);
+    return themes[context.selectedIndex]
 }
 
 export const clearAllCss = () => {
@@ -102,7 +100,7 @@ export const clearAllCss = () => {
 
 let serilizeTheme = undefined;
 
-export const themeStyle = () => {
+/*export const themeStyle = () => {
     if (serilizeTheme)
         return serilizeTheme;
     let style: any = serilizeCssStyle(getPlatformStyleSheet(Platform.OS));
@@ -124,7 +122,7 @@ export const themeStyle = () => {
 
     serilizeTheme = style;
     return style;
-}
+}*/
 
 export const getPlatformStyleSheet = (OS: "ios" | "android" | "windows" | "macos" | "web") => {
     return PlatformStyleSheet[OS.toLowerCase()] ?? PlatformStyleSheet["default"];

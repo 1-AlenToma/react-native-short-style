@@ -2,7 +2,7 @@ import { globalData } from "../theme/ThemeContext";
 import { CSSStorage } from "../Typse";
 
 const getKey = (key: string) => {
-    return `CSSStyled_${key.replace(/[ ]/g, "")}_${globalData.themeIndex}`;
+    return `CSSStyled_${key}_${globalData.themeIndex}`;
 }
 
 class TempStorage implements CSSStorage {

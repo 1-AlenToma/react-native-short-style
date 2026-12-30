@@ -1,5 +1,4 @@
-import { Platform } from "react-native";
-import {NestedStyleSheet} from "../CSS/NestedStyleSheet";
+import { NestedStyleSheet } from "../CSS/NestedStyleSheet";
 
 const colors = {
   primary: '#007bff',
@@ -116,20 +115,6 @@ const colors = {
   transparent: 'rgba(0,0,0,0)',
 }
 
-const convertShadow = (item: any) => {
-  if (Platform.OS == "web") {
-    if (item.shadowColor === undefined)
-      return {
-        boxShadow: "none"
-      }
-    return {
-      elevation: item.elevation,
-      boxShadow: `${item.shadowOffset.width}px ${item.shadowOffset.height}px ${item.shadowRadius}px ${item.shadowColor}`
-    }
-  }
-
-  return item;
-}
 
 export const defaultTheme = {
   name: 'default',
@@ -164,14 +149,14 @@ export const defaultTheme = {
 
 
   shadow: {
-    none: convertShadow({
+    none: {
       shadowColor: undefined,
       shadowOffset: undefined,
       shadowOpacity: undefined,
       shadowRadius: undefined,
-      elevation: undefined
-    }),
-    xs: convertShadow({
+      elevation: 0
+    },
+    xs: {
       shadowColor: "#000",
       shadowOffset: {
         width: 0,
@@ -181,8 +166,8 @@ export const defaultTheme = {
       shadowRadius: 1.0,
 
       elevation: 1,
-    }),
-    sm: convertShadow({
+    },
+    sm: {
       shadowColor: "#000",
       shadowOffset: {
         width: 0,
@@ -192,8 +177,8 @@ export const defaultTheme = {
       shadowRadius: 2.62,
 
       elevation: 4,
-    }),
-    md: convertShadow({
+    },
+    md: {
       shadowColor: "#000",
       shadowOffset: {
         width: 0,
@@ -202,8 +187,8 @@ export const defaultTheme = {
       shadowOpacity: 0.3,
       shadowRadius: 4.65,
       elevation: 8,
-    }),
-    lg: convertShadow({
+    },
+    lg: {
       shadowColor: "#000",
       shadowOffset: {
         width: 0,
@@ -213,8 +198,8 @@ export const defaultTheme = {
       shadowRadius: 7.49,
 
       elevation: 12,
-    }),
-    xl: convertShadow({
+    },
+    xl: {
       shadowColor: "#000",
       shadowOffset: {
         width: 0,
@@ -224,8 +209,8 @@ export const defaultTheme = {
       shadowRadius: 10.32,
 
       elevation: 16,
-    }),
-    '2xl': convertShadow({
+    },
+    '2xl': {
       shadowColor: "#000",
       shadowOffset: {
         width: 0,
@@ -235,7 +220,7 @@ export const defaultTheme = {
       shadowRadius: 13.16,
 
       elevation: 20,
-    }),
+    },
   },
 
   borderRadius: {
@@ -269,11 +254,8 @@ export const defaultTheme = {
 };
 
 
-
-
-
 export const ComponentsStyles = NestedStyleSheet.create({
-  "_touchOverlay":"poe-box-only ._abc to-0 le-0 wi-100% he-100% zi-999 bac-#000 op-0.2",
+  "_touchOverlay": "poe-box-only ._abc to-0 le-0 wi-100% he-100% zi-999 bac-#000 op-0.2",
   "_highlightBox": "._abc zi-10000 op-0.5 bow-0.5 boc-#00bfff bac-rgba(0, 191, 255, 0.2) poe-none",
   "_highlightBorder": "fl-1 bow-0.5 boc-#00bfff poe-none",
   "_blur": x => x.cls("_topPostion").fl(1).cls("_center").baC(".co-black").op(.5),

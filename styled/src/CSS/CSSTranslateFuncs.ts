@@ -20,7 +20,7 @@ export const hasKeys = (obj: unknown): obj is Record<string, any> => {
 };
 
 export const validatePropValue = (propName: string, kValue: any) => {
-    if (__DEV__ && propName && StylesAttributes[propName]) {
+    if (isDev && propName && StylesAttributes[propName]) {
         const propStyle = StylesAttributes[propName];
         const val = checkObject(checkNumber(kValue.value))
         if (val && typeof val === "string" && (/^(undefined|null)$/i.test(val) || val.startsWith(".")))
@@ -193,7 +193,7 @@ export const internalTranslation = (css: string, selector: string) => {
                 }
 
                 const propName = ShortCSS[kValue.key] ?? ShortCSS[kValue.key.toLowerCase()];
-                if (propName && __DEV__) {
+                if (propName && isDev) {
                     if (!validatePropValue(propName, kValue))
                         console.warn("Full CSS for warn", css, "\nSelector:", selector)
                 }

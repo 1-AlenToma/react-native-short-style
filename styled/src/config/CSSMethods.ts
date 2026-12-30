@@ -245,8 +245,8 @@ export const ValueIdentity = {
             let hasAnyOsFlag = false;
             let matchesCurrentOs = false;
 
-            for (const os of IDENTIFIER_KEYS) {
-                const checker = checkCssIdentifierExist(item, os);
+            for (const os of OS_KEYS) {
+                const checker = checkCssIdentifierExist(item, os as any);
                 if (checker.localExist() || checker.globalExist()) {
                     hasAnyOsFlag = true;
                     if (os === platFormOS) {

@@ -45,18 +45,9 @@ export function readDynamicStyles(
               result = { ...base };
             result[key] = nextVal;
           }
-
-          /* if (!Object.prototype.hasOwnProperty.call(currentTarget, key) || !isEqualStyle(currentTarget[key], nextVal)) {
-             if (!result) {
-               // Lazy copy-on-write: only clone when an actual change is found
-               result = { ...base };
-             }
-             result[key] = nextVal;
-           }*/
         }
       }
     }
-    //console.log("parsedGStyle", result)
     return result ?? base;
   } catch (e) {
     console.error("readDynamicStyles", e);
@@ -65,4 +56,4 @@ export function readDynamicStyles(
 }
 
 
-export const GlobalExtracted = readDynamicStyles({}, globalExtracted);
+export const GlobalExtracted = globalExtracted;
