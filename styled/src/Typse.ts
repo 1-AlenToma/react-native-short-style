@@ -1,6 +1,6 @@
 import { TouchableOpacityProps, TextInputProps, TextProps, ColorValue, OpaqueColorValue, ImageStyle, View, ViewProps, ActivityIndicatorProps, ScrollViewProps, NativeSyntheticEvent, NativeScrollEvent, Easing } from "react-native";
 import * as ReactNative from "react-native"
-import { CSSStyle } from "./styles/CSSStyle"
+import { CSSStyle } from "./CSS/CSSStyle"
 import * as React from "react";
 import { Portals } from "./cls";
 
@@ -12,6 +12,7 @@ export interface LucideProps {
     nonScalingStroke?: boolean;
     [key: string]: any;
 }
+
 
 
 
@@ -519,6 +520,7 @@ export type ToolTipProps = StyledProps & {
     children: React.ReactNode;
     containerStyle?: ViewStyle | string;
     postion?: "Top" | "Bottom";
+    blurBackground?: boolean;
 }
 
 export type FormItemProps = StyledProps & {

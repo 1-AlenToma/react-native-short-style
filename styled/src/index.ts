@@ -4,6 +4,7 @@ export * from "./styles";
 export { AlertDialog } from "./config";
 export * from "./Typse";
 export * from "./hooks";
+export * from "./CSS";
 import { ConsoleInterceptor } from "./config/ConsoleInterceptor";
 ConsoleInterceptor.enable();
 

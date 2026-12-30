@@ -2,10 +2,10 @@ import { types as t, NodePath } from "@babel/core";
 import fs from "fs";
 import * as filePath from "path";
 import generate from "@babel/generator";
-import { internalTranslation, tryFunc } from "../styles/csstranslateFuncs";
+import { internalTranslation, tryFunc } from "../CSS/CSSTranslateFuncs";
 import { newId } from "../config/CSSMethods";
 import { parseExpression } from "@babel/parser";
-import NestedStyleSheet from "../styles/NestedStyleSheet";
+import {NestedStyleSheet} from "../CSS/NestedStyleSheet";
 function generateUniqueStyleId(counter: number): string {
   return `style___${counter}_${newId()}`;
 }

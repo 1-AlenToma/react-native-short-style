@@ -1,12 +1,12 @@
-import css_translator, { clearAll } from "../styles/cssTranslator";
-import { serilizeCssStyle } from "../styles/csstranslateFuncs";
+import { css_translator, clearAll } from "../CSS/CSSTranslator";
+import { serilizeCssStyle } from "../CSS/CSSTranslateFuncs";
 import { defaultTheme, ComponentsStyles } from "../theme/DefaultStyle";
 import { globalData } from "../theme/ThemeContext";
 import { AlertViewAlertProps, AlertViewProps, IThemeContext, Size, StyledKey, ToastProps } from "../Typse";
-import { CSSStyle } from "../styles/CSSStyle"
+import { CSSStyle } from "../CSS/CSSStyle"
 import { PlatformStyleSheet } from "../theme/PlatformStyles";
 import React from "react";
-import { MeasureOnSuccessCallback, View } from "react-native";
+import { MeasureOnSuccessCallback, Platform, View } from "react-native";
 import { regDynamicData } from "../hooks/styleRegistry";
 
 
@@ -105,7 +105,7 @@ let serilizeTheme = undefined;
 export const themeStyle = () => {
     if (serilizeTheme)
         return serilizeTheme;
-    let style: any = serilizeCssStyle(PlatformStyleSheet());
+    let style: any = serilizeCssStyle(getPlatformStyleSheet(Platform.OS));
     for (let key in defaultTheme) {
         let value = defaultTheme[key];
         let key0 = key;
@@ -124,6 +124,10 @@ export const themeStyle = () => {
 
     serilizeTheme = style;
     return style;
+}
+
+export const getPlatformStyleSheet = (OS: "ios" | "android" | "windows" | "macos" | "web") => {
+    return PlatformStyleSheet[OS.toLowerCase()] ?? PlatformStyleSheet["default"];
 }
 
 

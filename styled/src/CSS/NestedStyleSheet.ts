@@ -1,6 +1,6 @@
 import * as ReactNative from "react-native";
 import { CSSStyle, CSSStyleSheetStyle } from "./CSSStyle";
-import { internalTranslation, tryFunc } from "./csstranslateFuncs"
+import { internalTranslation, tryFunc } from "./CSSTranslateFuncs"
 
 type NamedStyles<T> = { [P in keyof T]: ReactNative.ViewStyle | ReactNative.TextStyle | ReactNative.ImageStyle | string | ((x: CSSStyleSheetStyle) => CSSStyle) };
 
@@ -11,9 +11,14 @@ const validKeys = (key: string) => {
   if (key.startsWith("#"))
     console.warn(`style key(${key}) cannot start with ${key[0]}`);
 }
-
-class NestedStyleSheet {
+const PARSED_FLAG = '__NestedStyleSheetParsed';
+export class NestedStyleSheet {
   static create<T extends NamedStyles<T> | NamedStyles<any>>(obj: T & NamedStyles<any>): { [key: string]: number } {
+
+    if (!obj || (obj as any)[PARSED_FLAG] === true) {
+      return obj as any;
+    }
+    obj = { ...obj }
     let keysItems = Object.keys(obj);
     let oItem: any = obj;
 
@@ -36,14 +41,15 @@ class NestedStyleSheet {
 
       if (value && typeof value == "string")
         value = value.trim();
-      oItem[key] = value;
+
+
       if (value && typeof value == "function") {
         value = tryFunc(value);
       }
 
       if (value && value instanceof CSSStyleSheetStyle) {
         let eqs = value.getEqs(key);
-        oItem[key] = value = value.toString().trim();
+        oItem[key] = value = tryFunc(value, true)
         for (let v of eqs) {
           if (!oItem[v.key]) {
             oItem[v.key] = v.css;
@@ -53,22 +59,26 @@ class NestedStyleSheet {
       }
 
       if (value && typeof value == "function") {
-        oItem[key] = value = tryFunc(value, true);
+        value = tryFunc(value, true);
       }
+
+      oItem[key] = value;
     }
 
     for (let k in oItem) {
       let value = oItem[k];
       if (value && typeof value === "string") {
-        console.info("Before:", oItem[k])
+
         oItem[k] = internalTranslation(value, k);
-        console.info("After:", oItem[k])
       }
     }
+
+    Object.defineProperty(oItem, PARSED_FLAG, {
+      value: true,
+      enumerable: false,
+      configurable: false,
+    });
     //console.log("parsed nestedStyleSheet", oItem)
     return oItem;
   }
 };
-
-
-export default NestedStyleSheet;

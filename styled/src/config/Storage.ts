@@ -6,21 +6,13 @@ const getKey = (key: string) => {
 }
 
 class TempStorage implements CSSStorage {
-    data: Map<string, any> = new Map();
-    lastSave: number = parseInt((new Date().getTime() / 1000).toString());
-    private validate() {
-        let now = parseInt((new Date().getTime() / 1000).toString());
-        var hours = Math.abs(now - this.lastSave) / 3600;
-        if (hours > 1) {
-            this.data = new Map();
-            this.lastSave = parseInt((new Date().getTime() / 1000).toString());
-        } else if (this.data.size > 2000)
-            this.data = new Map();
-
-    }
-
-    constructor() {
+    private data: Map<string, { value: any; timestamp: number }> = new Map();
+    private maxCacheSize: number = 20000;
+    private ttlMs: number = 3600 * 1000; // 1 hour in milliseconds
+    private checkTime?: boolean;
+    constructor(checkTime?: boolean) {
         globalData.tStorage = this;
+        this.checkTime = checkTime ?? false;
     }
 
     getKey(key: string) {
@@ -28,27 +20,56 @@ class TempStorage implements CSSStorage {
     }
 
     set(key: string, item: any) {
-        this.data.set(this.getKey(key), item);
+        const k = this.getKey(key);
+
+        // Refresh position if it already exists
+        if (this.data.has(k)) {
+            this.data.delete(k);
+        }
+        // Evict only the oldest item if full
+        else if (this.data.size >= this.maxCacheSize) {
+            const oldestKey = this.data.keys().next().value;
+            if (oldestKey !== undefined) {
+                this.data.delete(oldestKey);
+            }
+        }
+
+        this.data.set(k, { value: item, timestamp: Date.now() });
+    }
+
+    get(key: string) {
+        const k = this.getKey(key);
+        const entry = this.data.get(k);
+
+        if (!entry) return undefined;
+
+        // Check if this specific item expired
+        if (this.checkTime && Date.now() - entry.timestamp > this.ttlMs) {
+            this.data.delete(k);
+            return undefined;
+        }
+
+        // Move to end to mark as recently used
+        this.data.delete(k);
+        this.data.set(k, entry);
+
+        return entry.value;
     }
 
     delete(key: string) {
         this.data.delete(this.getKey(key));
     }
 
-    get(key: string) {
-        let value = this.data.get(this.getKey(key));
-        this.validate();
-        return value;
-    }
-
     has(key: string) {
-        return this.data.has(this.getKey(key));
+        return this.get(key) !== undefined;
     }
 
     clear() {
+        console.warn("Storage Cleared")
         this.data.clear();
     }
 }
+
 
 class LocalStorage implements CSSStorage {
     getKey(key: string) {

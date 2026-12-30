@@ -1,4 +1,4 @@
-import NestedStyleSheet from '../styles/NestedStyleSheet';
+import { NestedStyleSheet } from '../CSS/NestedStyleSheet';
 
 
 // ==========================================
@@ -37,7 +37,7 @@ export const userDefinedBootstrap = {
     "form-label": "fos-14 foW-600 maB-6",
 
     "list-group": "bow-1 bos-solid bor-6 overflow-hidden",
-    "list-group-item": "pa-12 bobw-1 bobs-solid"
+    "list-group-item": "pa-12 bobw-1 borderStyle-solid"
 };
 
 // ==========================================
@@ -93,12 +93,12 @@ const designSystemThemes = [
         TextInput: { color: "#212529" },
         Icon: { color: "#212529" },
         ...userDefinedBootstrap,
-        "card": x=> x.joinRight(userDefinedBootstrap.card).joinRight("boc-#dee2e6 bac-#ffffff"),
+        "card": x => x.joinRight(userDefinedBootstrap.card).joinRight("boc-#dee2e6 bac-#ffffff"),
         "form-control": "boc-#ced4da bac-#ffffff co-#212529",
         "form-label": "co-#212529",
         "list-group": "boc-#dee2e6",
-        "list-group-item": "bobc-color-#dee2e6 bac-#ffffff co-#212529",
-        
+        "list-group-item": "bobc-.color-#dee2e6 bac-#ffffff co-#212529",
+
     }),
 
     // [Index 1] Bootstrap Dark Theme
@@ -108,14 +108,14 @@ const designSystemThemes = [
         Text: { color: "#f8f9fa" },
         TextInput: { color: "#f8f9fa" },
         Icon: x => x.co("#f8f9fa"),
-         ...userDefinedBootstrap,
-        "card": x=> x.joinRight(userDefinedBootstrap.card).joinRight("boc-#495057 bac-#2b3035"),
-        "form-control": x=> x.joinRight(userDefinedBootstrap["form-control"]).joinRight("boc-#495057 bac-#1c1f23 co-#f8f9fa"),
-        "form-label": x=> x.joinRight(userDefinedBootstrap["form-label"]).joinRight("co-#dee2e6"),
-        "list-group": x=> x.joinRight(userDefinedBootstrap["list-group"]).joinRight("boc-#495057"),
-        "list-group-item": x=> x.joinRight(userDefinedBootstrap["list-group-item"]).joinRight("bobc-#495057 bac-#2b3035 co-#f8f9fa"),
-        "text-muted": x=> x.joinRight(userDefinedBootstrap["text-muted"]).joinRight("co-#adb5bd !important"),
-       
+        ...userDefinedBootstrap,
+        "card": x => x.joinRight(userDefinedBootstrap.card).joinRight("boc-#495057 bac-#2b3035"),
+        "form-control": x => x.joinRight(userDefinedBootstrap["form-control"]).joinRight("boc-#495057 bac-#1c1f23 co-#f8f9fa"),
+        "form-label": x => x.joinRight(userDefinedBootstrap["form-label"]).joinRight("co-#dee2e6"),
+        "list-group": x => x.joinRight(userDefinedBootstrap["list-group"]).joinRight("boc-#495057"),
+        "list-group-item": x => x.joinRight(userDefinedBootstrap["list-group-item"]).joinRight("bobc-#495057 bac-#2b3035 co-#f8f9fa"),
+        "text-muted": x => x.joinRight(userDefinedBootstrap["text-muted"]).joinRight("co-#adb5bd !important"),
+
     }),
 
     // [Index 2] Tailwind Light Theme
@@ -141,7 +141,7 @@ const designSystemThemes = [
         "border-base": "boc-#374151",        // border-gray-700
         "bg-surface": "bac-#1f2937",
         "input-base": "boc-#4b5563 bac-#111827 co-#f9fafb", // border-gray-600
-        "text-gray-500": x=> x.joinRight(userDefinedTailwind["text-gray-500"]).joinRight("co-#9ca3af !important"),     // text-gray-400 override
+        "text-gray-500": x => x.joinRight(userDefinedTailwind["text-gray-500"]).joinRight("co-#9ca3af !important"),     // text-gray-400 override
         ...userDefinedTailwind
     })
 ];

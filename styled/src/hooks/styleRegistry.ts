@@ -56,7 +56,7 @@ export function readDynamicStyles(
         }
       }
     }
-    console.log("parsedGStyle", result)
+    //console.log("parsedGStyle", result)
     return result ?? base;
   } catch (e) {
     console.error("readDynamicStyles", e);

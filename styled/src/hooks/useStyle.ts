@@ -1,7 +1,7 @@
-import { parseSelector } from "../config/CssSelectorParser";
-import cssTranslator, { clearCss, resolveCls } from "../styles/cssTranslator";
+import { clearCss, object_translator, css_translator } from "../CSS/CSSTranslator";
 import { IParent, SelectorPart, StyleContextType, IPositionContext } from "../Typse";
 import * as React from "react";
+import { useLocalMemo } from "./useLocalMemo";
 export const PositionContext = React.createContext<IPositionContext>({ index: 0, parentId: "__0__" })
 
 
@@ -241,6 +241,7 @@ export function useStyled(
     systemTheme?: any
 ) {
     const id = `${parentId}_useStyled`;
+    const { locMemo } = useLocalMemo();
 
     // 1. Only clear CSS when unmounting or when parentId changes
     React.useEffect(() => {
@@ -250,7 +251,7 @@ export function useStyled(
     }, [parentId, id]);
 
     // 2. Memoize selector matching and style resolution
-    const computedStyle = React.useMemo(() => {
+    const computedStyle = locMemo(() => {
         try {
             const current = variant ? `${type}.${variant}` : type;
             const classNames = thisParent?.classPath ?? [];
@@ -271,11 +272,7 @@ export function useStyled(
                 for (const item of rule.parsedSelector) {
                     const lastPart = item[item.length - 1];
 
-                    if (
-                        lastPart &&
-                        lastPart.type !== "*" &&
-                        !fullPath[fullPath.length - 1].includes(lastPart.type)
-                    ) {
+                    if (lastPart && lastPart.type !== "*" && !fullPath[fullPath.length - 1].includes(lastPart.type)) {
                         continue;
                     }
 
@@ -284,42 +281,27 @@ export function useStyled(
                     }
 
                     if (typeof rule.style === "string") {
-                        const { important: stImportant, ...restSt } = cssTranslator(
+                        const { important: stImportant, ...restSt } = css_translator(
                             rule.style,
-                            systemTheme
+                            systemTheme,
+                            rule.style
                         );
-                        merged = { ...merged, ...cleanStyle(restSt) };
+                        Object.assign(merged, restSt);
                         if (stImportant) {
-                            important = { ...important, ...cleanStyle(stImportant) };
+                            Object.assign(important, stImportant);
                         }
                     } else {
-                        const isWholeImportant = (rule.style as any)["!important"] === true;
-                        const style = rule.style;
+                        const { important: subImportant, ...rest } = object_translator(rule.style, systemTheme);
+                        Object.assign(merged, rest);
+                        if (subImportant)
+                            Object.assign(important, subImportant);
 
-                        for (const [key, value] of Object.entries(style)) {
-                            if (key === "!important") continue;
-
-                            if (key === "important") {
-                                if (value && typeof value === "object") {
-                                    Object.assign(important, value);
-                                }
-                                continue;
-                            }
-
-                            if (value && typeof value === "string" && value.trim().endsWith("!important")) {
-                                important[key] = value.replace(/(-)?!important/gi, "").trim();
-                            } else if (isWholeImportant) {
-                                important[key] = value;
-                            } else {
-                                merged[key] = value;
-                            }
-                        }
                     }
                 }
             }
 
             const resultStyle: any = { ...merged, important };
-        
+
             return resultStyle;
         } catch (e) {
             console.error("useStyled error:", e);
@@ -328,16 +310,4 @@ export function useStyled(
     }, [context.parent, context.rules, type, index, total, variant, thisParent, systemTheme]);
 
     return [computedStyle] as [Record<string, any> & { important: Record<string, any> }];
-}
-
-
-
-export const cleanStyle = (style: any, parse?: boolean) => {
-    if (parse)
-        style = { ...style, ...style.important };
-    if (style?.important)
-        delete style.important;
-    if (style?._props)
-        delete style?.props;
-    return style;
 }

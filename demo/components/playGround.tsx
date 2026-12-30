@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TextInput, cssTranslator, ThemeContext, IExtraThemeContext } from "react-native-short-style";
+import { View, Text, TextInput, ThemeContext, IExtraThemeContext } from "react-native-short-style";
 import StateManagment from "react-smart-state";
 
 export const PlayGround = () => {
@@ -8,10 +8,10 @@ export const PlayGround = () => {
         // Formatted valid stringified object layout for JSON.parse compatibility
         value: JSON.stringify({
             "txtContainer": "fl-1 wi-100% he-300 backgroundColor:.co-transparent",
-            "txt": "fow-bold",
+            "txt": "fow-bold fos-15",
             "txtContainer > Text:first-child": ".txt co-red",
             "txtContainer > Text:eq(1)": ".txt co-yellow",
-            "txtContainer > Text:last-of-type": "co-blue fow-normal-!important .txt"
+            "txtContainer > Text:last-of-type": "co-blue fow-normal-!web-!important .txt"
         }, null, 4),
         error: ""
     }).build();

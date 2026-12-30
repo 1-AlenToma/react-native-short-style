@@ -1,13 +1,8 @@
-import { Platform } from "react-native";
-import NestedStyleSheet from "../styles/NestedStyleSheet";
-
-const cachedCss: any = { web: undefined, android: undefined }
-
-
+import { NestedStyleSheet } from "../CSS/NestedStyleSheet";
 const userStyle = NestedStyleSheet.create({
     header: "bac-#292e34",
     "header > Text": x => x.foS(".fos-lg").co(".co-light").foW("bold"),
-    headerLine: x => x.joinRight("bac-transparent ._abc wi-90% fl-0 flg-1 pa-5 ._center to--10 zi-1 mah-30").if(Platform.OS == "web", x => x.baC("inherit")),
+    headerLine: x => x.joinRight("bac-transparent ._abc wi-90% fl-0 flg-1 pa-5 ._center to--10 zi-1 mah-30 bac-inherit-!web"),
     "headerLine >View": "ali-center",
     "headerLine> View> Text": x => x.foS(".fos-lg").foW("bold"),
     disabled: x => x.op(.8).baC(".co-gray400"),
@@ -16,10 +11,10 @@ const userStyle = NestedStyleSheet.create({
     "alertViewButtonContainer > TouchableOpacity": "fl-1 he-100% ._center bor-0-!important",
     "alertViewButtonContainer TouchableOpacity > Text": "tea-center fos-12 fow-bold",
     "scrollMenuItem > View": x => x.fl(1)
-})
+});
 
-export const PlatformStyleSheet = () => {
-    return cachedCss[Platform.OS] ?? (cachedCss[Platform.OS] = Platform.OS == "web" ? NestedStyleSheet.create({
+export const PlatformStyleSheet = {
+    "web": NestedStyleSheet.create({
         _formItem: x => x.cls("_overflow").miH(50).boBC(".co-gray300").boBW(.8).paR(5).di("block"),
         "_formItem>View": x => x.maH("95%").cls("_overflow").flD("row").alI("center").pa(5),
         "_formItem >View>View>View>Icon": "mar-0",
@@ -38,7 +33,7 @@ export const PlatformStyleSheet = () => {
         "_button>Text, _button >Icon ": x => x.maL(0),
         "_button>Text": x => x.paL(2),
         _slider: x => x.di("flex").flD("row").juC("space-between").alI("center").wi("100%").miH(40),
-        _sliderThump: ".fos-.sm mal:-37% bor:5 fow:bold mat:-35px bow:1 boc:#CCC miw:50 pat:2 pab:2 tea:center zi:100 ._center",
+        _sliderThump: ".fos-sm mal--37% bor-5 fow:bold mat--35px bow:1 boc:#CCC miw:50 pat:2 pab:2 tea:center zi:100 ._center",
         _sliderButton: x => x.size(30, 30).cls("_center").pa(0).maW(30).fl(1).maL(5),
         "_sliderButton>*:eq(0)": c => c.maR(0).maL(0),
         _modalClose: x => x.cls("_abc").he(30).wi(30).ri(4).to(4).zI(3).alI("flex-end").baC(".co-transparent"),
@@ -59,7 +54,8 @@ export const PlatformStyleSheet = () => {
         "_formGroup>View>View": "fl-1 flg-1 wi-100%",
         ...userStyle
 
-    }) : NestedStyleSheet.create({
+    }),
+    "default": NestedStyleSheet.create({
         _formItem: x => x.cls("_overflow").miH(50).boBC(".co-gray300").boBW(.8),
         "_formItem>View": x => x.wi("100%").maH("95%").cls("_overflow").flD("row").juC("space-between").alI("center").pa(5),
         _formItemCenter: x => x.miH(40).cls("_center").flG(1).alI("flex-end"),
@@ -95,5 +91,5 @@ export const PlatformStyleSheet = () => {
         "_formGroup>View:eq-of-type(1)": "bor:5 bow:.5 boc:gray _center ma:5 fld-row _overflow wi-100% he-100% pat-20",
         "_formGroup>View>View": "fl-1 flg-1 wi-100%",
         ...userStyle
-    }))
+    })
 }

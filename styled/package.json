@@ -40,7 +40,7 @@
   ],
   "scripts": {
     "clean": "if exist dist rmdir /s /q dist",
-    "buildThis": "npm run clean && tsc && npm run assets && tsx scripts/transform-dist.ts",
+    "buildThis": "npm run clean && tsc && npm run assets && tsx scripts/transform-dist.ts && tsx scripts/style-keys-generator.ts",
     "build": "npm run buildThis && cd ../demo && npm run export",
     "assets": "cpx \"src/assets/**/*\" dist/src/assets",
     "ready": "npm run build",

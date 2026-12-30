@@ -81,7 +81,7 @@ export default function App() {
             </TabView>
             <TabView title='Themes' icon={{ type: "MaterialCommunityIcons", name: "home", size: 20, css: "co:#000" }}>
               <Fab follow="Window" style={{ bottom: 50 }} position="RightBottom"
-                prefixContainerStyle={x => x.baC(".co-dark")} blureScreen={true} prefix={<Icon type="AntDesign" size={30} css={x => x.co(".co-light")} name='plus' />}>
+                prefixContainerStyle={x => x.baC("rgb(0, 123, 255)")} blureScreen={true} prefix={<Icon type="AntDesign" size={30} css={x => x.co(".co-light")} name='plus' />}>
                 <Button text='btn 1'></Button>
                 <Button text='btn 1'></Button>
               </Fab>
@@ -98,6 +98,14 @@ export default function App() {
 
                   <NiceTextInput />
                 </Block>
+                <Block style={{ width: 300 }} title='ToolTip'>
+                  <ToolTip blurBackground={true} text={`Lorem ipsum'
+               dolor sit amet consectetur adipisicing elit. Minus nobis corporis ut, ex sed aperiam. Debitis, facere! Animi quis 
+                laudantium, odio nulla recusandae labore pariatur in, vitae corporis delectus repellendus.`}>
+                    <Text>Press Here</Text>
+                  </ToolTip>
+                </Block>
+
               </BlockContainer>
               <BlockContainer>
                 <PlayGround />
@@ -121,20 +129,13 @@ export default function App() {
                     </Collabse>
                   </Loader>
                 </Block>
-                <Block style={{ width: 300 }} title='ToolTip'>
-                  <ToolTip text={`Lorem ipsum'
-               dolor sit amet consectetur adipisicing elit. Minus nobis corporis ut, ex sed aperiam. Debitis, facere! Animi quis 
-                laudantium, odio nulla recusandae labore pariatur in, vitae corporis delectus repellendus.`}>
-                    <Text>Press Here</Text>
-                  </ToolTip>
-                </Block>
 
 
               </BlockContainer>
             </TabView>
             <TabView title='Modal & Alert' icon={{ type: "Entypo", name: "popup", size: 20, css: "co:#000" }}>
               <ModalView />
-              
+
             </TabView>
             <TabView disableScrolling={true} title="Moving Ball" icon={{ type: "MaterialCommunityIcons", name: "gamepad-circle", size: 20, css: "co:#000" }}>
               <MovingBall />

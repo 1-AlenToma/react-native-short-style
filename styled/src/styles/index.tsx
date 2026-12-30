@@ -6,11 +6,9 @@ import {
     Platform,
 } from "react-native";
 import { globalData, StyleContext, ThemeContext } from "../theme/ThemeContext";
-import { CSSProps, CSSStyle } from "./CSSStyle";
+import { CSSProps, CSSStyle } from "../CSS/CSSStyle";
 import { ifSelector, newId, refCreator, setRef, ValueIdentity, flatStyle } from "../config";
-import NestedStyleSheet from "./NestedStyleSheet";
-import CssStyleSheet from "./CssStyleSheet";
-import cssTranslator, { clearCss } from "./cssTranslator";
+import { NestedStyleSheet, CssStyleSheet, css_translator } from "../CSS";
 import { IParent } from "../Typse";
 import { useStyled, PositionContext } from "../hooks/useStyle";
 import { useLocalRef } from "../hooks/useLocalRef";
@@ -92,7 +90,7 @@ export class CMBuilder {
         const _css = typeof css == "function" ? css(new CSSStyle()).toString() : css;
         // Memoized values
         const classNames = locMemo(() => {
-            const cls = ValueIdentity.getClasses(_css, themeContext.systemThemes);
+            const cls = ValueIdentity.getClasses(_css, Platform.OS, themeContext.systemThemes);
             return cls;
         }, _css, themeContext.systemThemes);
         const className = locMemo(() => classNames.join(" "), classNames);
@@ -184,7 +182,7 @@ export class CMBuilder {
         const mappedChildren = cloneChild(childrenArray)
         componentParent.total = context.parent?.total ?? childTotal
 
-        const [_styles] = useStyled(
+        const [{ important: subImportant, ...rest }] = useStyled(
             id,
             context,
             this.__name,
@@ -198,17 +196,20 @@ export class CMBuilder {
         let cssStyle = {
             ...(locMemo(() => {
                 if (!_css || _css.trim().length === 0) return undefined;
-                return cssTranslator(_css, themeContext.systemThemes);
+                return css_translator(_css, themeContext.systemThemes);
             }, _css, themeContext.systemThemes) ?? {} as any)
         };
+
+
+
+
 
 
         //**
         // style.important override cssStyle and cssStyle.important override the style.important
         // and style tag override all */
-        if (_styles && _styles.important) {
-            cssStyle = Object.assign(cssStyle, _styles.important);
-            delete _styles.important;
+        if (subImportant) {
+            cssStyle = Object.assign(cssStyle, subImportant);
         }
         if (cssStyle.important) {
             Object.assign(cssStyle, cssStyle.important)
@@ -216,8 +217,8 @@ export class CMBuilder {
         }
 
         let styles = (Array.isArray(style)
-            ? [_styles, cssStyle, ...style]
-            : [_styles, cssStyle, style]
+            ? [rest, cssStyle, ...style]
+            : [rest, cssStyle, style]
         ).filter(Boolean);
 
         if (isTextWeb && globalData.activePan) {
@@ -273,10 +274,3 @@ export class CMBuilder {
     }
 
 }
-
-
-export {
-    NestedStyleSheet,
-    CssStyleSheet,
-    cssTranslator
-};

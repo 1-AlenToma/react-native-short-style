@@ -132,7 +132,12 @@ export const ThemeContainer = (props: IThemeContext & { children: any }) => {
     const rules = useParseStyles(theme, props.selectedIndex);
     return (
         <StyleContext.Provider value={{ rules: rules ?? [], path: [], parent: undefined }}>
-            <ThemeContext.Provider value={{ ...props, systemThemes: theme, injectStyle: (item: object) => setInjectedStyles(item) }}>
+            <ThemeContext.Provider value={{
+                ...props, systemThemes: theme, injectStyle: (item: object) => {
+                    if (item !== injectedStyles)
+                        setInjectedStyles(item)
+                }
+            }}>
                 <ThemeInternalContainer>
                     {props.children}
                 </ThemeInternalContainer>

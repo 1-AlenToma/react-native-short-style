@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import NestedStyleSheet from "../styles/NestedStyleSheet";
+import {NestedStyleSheet} from "../CSS/NestedStyleSheet";
 
 const colors = {
   primary: '#007bff',
@@ -201,7 +201,6 @@ export const defaultTheme = {
       },
       shadowOpacity: 0.3,
       shadowRadius: 4.65,
-
       elevation: 8,
     }),
     lg: convertShadow({

@@ -90,6 +90,9 @@ Note: Do not use dynamic style in css to much, eg a moving ball as its value cha
 
 ```ts 
 
+## `Platform.OS`
+like `!important` you could also specify `Platform` eg `he-100-!web he-50-!android` or use a global syntax like `he-100 !web` this will only applied to `Web`
+
 /// the current code is used for View
  const View = CreateView<Native.View, ViewProps>(Native.View);
 here is a predifined Components you could use, like ActionSheet, Modal etc.

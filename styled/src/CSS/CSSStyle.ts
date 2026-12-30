@@ -1,7 +1,7 @@
-import { StyleSheet, ViewStyle, TextStyle, ImageStyle, StyleProp } from "react-native";
-import { flatStyle } from "../config/CSSMethods";
+import { ViewStyle, TextStyle, ImageStyle, StyleProp } from "react-native";
+import { flatStyle, OS_KEYS } from "../config/CSSMethods";
 import { defaultTheme } from "../theme/DefaultStyle";
-import { ShortStyles } from "./validStyles";
+import { ShortStyles } from "../CSS_Props_Keys/validStyles";
 import { CSS_String, StyledProps } from "../Typse";
 import { userDefinedBootstrap, userDefinedTailwind } from "../theme/userThemes";
 
@@ -117,14 +117,16 @@ export abstract class ExtraCssStyle {
         return this;
     }
 
-    /** Add unknown prop eg color, #FFF */
+    /** Add unknown prop eg color, #FFF 
+     * or color:#FFF
+    */
     add(key: string, value?: any | null) {
-        if (value == undefined)
+        if (value == undefined || value === null)
             value = "undefined";
         if (value === null)
             value = "null";
 
-        this.value += ` ${key.trim()}${key.endsWith(":") ? "" : ":"}${value}`;
+        this.value += ` ${key.trim()}${key.trim().endsWith(":") ? "" : ":"}${value}`;
         return this;
     }
     /** height and width = 100% */
@@ -1199,14 +1201,26 @@ export class CSSStyle extends ExtraCssStyle {
 
     //** override all css with this class styles*/
     importantAll() {
-        if (this.value.indexOf(" !important") == -1)
+        if (this.value.indexOf(" !important") === -1)
             this.value += " !important";
         return this;
     }
 
     // make value !important eg bac-red-!important
     importantValue() {
-        this.value += "-!important";
+        if (!this.value.endsWith("-!important"))
+            this.value += "-!important";
+        return this;
+    }
+
+    platFormValue(os: typeof OS_KEYS[number]) {
+        if (!this.value.endsWith(`-!${os}`))
+            this.value += `-!${os}`;
+        return this;
+    }
+    platFormAll(os: typeof OS_KEYS[number]) {
+        if (this.value.indexOf(` !${os}`) === -1)
+            this.value += ` !${os}`;
         return this;
     }
 }
@@ -1214,7 +1228,6 @@ export class CSSStyle extends ExtraCssStyle {
 // specific only for nested StyleSheet
 export class CSSStyleSheetStyle extends CSSStyle {
     private eqs: { css: CSSStyleSheetStyle | string, index: string | number }[] = [];
-
     //** override all css with this class styles*/
     importantAll() {
         if (this.value.indexOf(" !important") == -1)
@@ -1225,6 +1238,15 @@ export class CSSStyleSheetStyle extends CSSStyle {
     // make value !important eg bac-red-!important
     importantValue() {
         this.value += "-!important";
+        return this;
+    }
+
+    platFormValue(os: typeof OS_KEYS[number]) {
+        this.value += `-!${os}`;
+        return this;
+    }
+    platFormAll(os: typeof OS_KEYS[number]) {
+        this.value += ` !${os}`;
         return this;
     }
 

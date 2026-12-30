@@ -66,6 +66,26 @@ export const newId = (): string => {
     ids.add(id);
     return id;
 };
+export const OS_KEYS = ["ios", "android", "windows", "macos", "web"]
+export const IDENTIFIER_KEYS = ["ios", "android", "windows", "macos", "web", "important"] as const;
+export type CssIdentifierKey = typeof IDENTIFIER_KEYS[number];
+
+export const checkCssIdentifierExist = (css: string, key: CssIdentifierKey) => {
+    return {
+        globalExist: () => new RegExp(`(^|[^-])!${key}\\b`, "i").test(css),
+        localExist: () => new RegExp(`-!${key}\\b`, "i").test(css),
+        clear: (targetCss: string) => {
+            if (typeof targetCss !== "string")
+                return targetCss;
+            return targetCss.replace(new RegExp(`(-)?!${key}\\b`, "gi"), "");
+        },
+        clearLocal: (targetCss: string) => {
+            if (typeof targetCss !== "string")
+                return targetCss;
+            return targetCss.replace(new RegExp(`-!${key}\\b`, "gi"), "");
+        }
+    };
+};
 
 
 export const ValueIdentity = {
@@ -76,12 +96,39 @@ export const ValueIdentity = {
     isClass: (value: any) => {
         return value && typeof value == "string" && (value.trim().startsWith("."))
     },
-    keyValue: (value: string) => {
+    platform: (value: string, platformOs?: CssIdentifierKey) => {
+        const flags = {
+            ios: false,
+            android: false,
+            windows: false,
+            macos: false,
+            web: false,
+            important: false,
+            isClass: ValueIdentity.isClass(value),
+            value,
+            hasFlag: false,
+            supprtedPlatForm: true,
+        };
 
+        // Check and strip all identifiers dynamically
+        for (const idKey of IDENTIFIER_KEYS) {
+            const checker = checkCssIdentifierExist(flags.value, idKey);
+            flags.value = checker.clear(flags.value);
+            if (flags.value.toLowerCase() === `!${idKey}`) {
+                flags.isClass = true;
+            }
+        }
+
+        flags.hasFlag = flags.android || flags.ios || flags.macos || flags.web || flags.windows;
+
+        flags.supprtedPlatForm = !platformOs || !flags.hasFlag || flags[platformOs];
+
+        return flags;
+    },
+    keyValue: (value: string, platformOs?: CssIdentifierKey) => {
         value = value.trim();
         let isClassName = false;
         let parts = value.split(":");
-
 
         // Fallback to '-' if ':' is not present
         if (parts.length < 2) {
@@ -89,44 +136,55 @@ export const ValueIdentity = {
         }
 
         const key = parts[0];
-        const rest = parts.slice(1).join("-");
+        let parsedValue = parts.slice(1).join("-");
 
-
-        let parsedValue = rest;
-        let important = false;
-
-        // Check for $className notation
+        // Check for .className notation
         if (!(/^(\.( +)?(\d))/g.test(parsedValue.trim())) && parsedValue.trim().startsWith(".")) {
-            //  console.log(parsedValue)
             isClassName = true;
-            parsedValue = parsedValue.slice(1); // remove the .
-            // value = value.slice(1);
+            parsedValue = parsedValue.slice(1);
         }
 
-        if (/-!important/gi.test(parsedValue)) {
-            parsedValue = parsedValue.replace(/-!important/gi, "");
-            important = true;
-            //console.log(parsedValue)
-        } else if (parsedValue == "!important") {
-            important = true;
-            isClassName = true;
-            parsedValue = key;
+        // Initialize all flags to false
+        const flags = {
+            ios: false,
+            android: false,
+            windows: false,
+            macos: false,
+            web: false,
+            hasFlag: false,
+            important: false,
+            supprtedPlatForm: true,
+        };
+
+        // Check and strip all identifiers dynamically
+        for (const idKey of IDENTIFIER_KEYS) {
+            const checker = checkCssIdentifierExist(parsedValue, idKey);
+            if (checker.localExist()) {
+                parsedValue = checker.clear(parsedValue);
+                flags[idKey] = true;
+            } else if (parsedValue.toLowerCase() === `!${idKey}`) {
+                flags[idKey] = true;
+                isClassName = true;
+                parsedValue = key;
+            }
         }
+
+        flags.hasFlag = flags.android || flags.ios || flags.macos || flags.web || flags.windows;
+
+        flags.supprtedPlatForm = !platformOs || !flags.hasFlag || flags[platformOs];
 
         return {
             key,
             value: parsedValue,
             kvalue: value,
             isClassName,
-            important
+            ...flags, // Exposes important, ios, android, windows, macos, web as booleans
         };
     },
-
     cleanCss: (css: string) => {
         if (!css || typeof css !== "string") return "";
         const cleanedCss = css.replace(/\s*(:|-)\s*/g, "$1");
         return cleanedCss.replace(/(?:^|\s)(?!\w+[:\-]-?\d+(?:\.\d+)?)(\S+)/g, "").trim();
-
     },
     splitCss: (css: string, tryonly?: boolean) => {
         if (!css || typeof css !== "string") return [];
@@ -169,17 +227,39 @@ export const ValueIdentity = {
             getGlobalContext().tStorage.set(cacheKey, result);
         return result;
     },
-    getClasses: (css: string, globalStyle?: any, itemIndex?: number) => {
+    getClasses: (css: string, platFormOS: CssIdentifierKey, globalStyle?: any, itemIndex?: number) => {
         let items = ValueIdentity.splitCss(css);
 
         let props: any = {};
         for (let item of items) {
             if (item === null)
                 continue;
-            if (/\-!important/gi.test(item))
-                item = item.replace(/\-!important/g, "")
-            if (/!important/gi.test(item))
+            const importantChecker = checkCssIdentifierExist(item, "important");
+            if (importantChecker.localExist()) {
+                item = importantChecker.clear(item);
+            } else if (importantChecker.globalExist()) {
                 continue;
+            }
+
+            // 2. Handle OS flags
+            let hasAnyOsFlag = false;
+            let matchesCurrentOs = false;
+
+            for (const os of IDENTIFIER_KEYS) {
+                const checker = checkCssIdentifierExist(item, os);
+                if (checker.localExist() || checker.globalExist()) {
+                    hasAnyOsFlag = true;
+                    if (os === platFormOS) {
+                        matchesCurrentOs = true;
+                    }
+                    item = checker.clear(item);
+                }
+            }
+
+            // Only exclude if an OS flag was specified AND none matched platFormOS
+            if (hasAnyOsFlag && !matchesCurrentOs) {
+                continue;
+            }
 
             const isClass = ValueIdentity.isClass(item);
             if (isClass)
@@ -187,6 +267,7 @@ export const ValueIdentity = {
             if (item && (!ValueIdentity.has(item) || isClass || (globalStyle == undefined || item in globalStyle)) && !(item in props)) {
                 props[item] = item;
             }
+
             if (item && itemIndex != undefined) {
                 item = `${item}_${itemIndex}`;
                 if (item in globalStyle)
