@@ -3,9 +3,8 @@ import fs from "fs";
 import * as filePath from "path";
 import generate from "@babel/generator";
 import { internalTranslation, tryFunc } from "../CSS/CSSTranslateFuncs";
-import { newId } from "../config/CSSMethods";
+import { newId, ValueIdentity } from "../config/CSSMethods";
 import { parseExpression } from "@babel/parser";
-import {NestedStyleSheet} from "../CSS/NestedStyleSheet";
 function generateUniqueStyleId(counter: number): string {
   return `style___${counter}_${newId()}`;
 }
@@ -121,7 +120,8 @@ export function tryEvaluateCss(valueNode: t.JSXAttribute["value"]): string | nul
 // Shared core helper used by both JSXAttribute and CallExpression
 function processCssValueNode(
   valueNode: t.JSXAttribute["value"],
-  state: any
+  state: any,
+  prop?: any,
 ): t.StringLiteral | null {
   const evaluated = tryEvaluateCss(valueNode);
   if (!evaluated) return null;
@@ -136,20 +136,23 @@ function processCssValueNode(
   state.styleCounter += 1;
   const styleKey = generateUniqueStyleId(state.styleCounter);
   const translated = internalTranslation(evaluated, `.${styleKey}`);
+
+
+
   console.warn("generated styleId", styleKey)
   if (typeof translated === "string" && translated === evaluated) return null;
 
   state.extractedStyles[styleKey] = translated;
   state.hasExtractedStyles = true;
 
-  return t.stringLiteral(`.${styleKey}`);
+  return { nodeValue: t.stringLiteral(`.${styleKey}`), parsedValue: translated };
 }
 
 // 1. Used in JSXAttribute visitor (raw JSX)
 export const cssExpression = (attrPath: NodePath<t.JSXAttribute>, state: any) => {
   const replacement = processCssValueNode(attrPath.node.value, state);
   if (replacement) {
-    attrPath.node.value = t.jsxExpressionContainer(replacement);
+    attrPath.node.value = t.jsxExpressionContainer(replacement.nodeValue);
   }
 };
 
@@ -192,9 +195,18 @@ export const cssCallExpression = (
         ? t.jsxExpressionContainer(prop.value)
         : null;
 
-    const replacement = processCssValueNode(fakeAttrValue, state);
+    const replacement = processCssValueNode(fakeAttrValue, state, prop);
     if (replacement) {
-      prop.value = replacement;
+      prop.value = replacement.nodeValue;
+      const classes = ValueIdentity.getClasses(replacement.parsedValue);
+      if (classes && classes.length > 0) {
+        propsArg.properties.push(
+          t.objectProperty(
+            t.identifier("__classNames"),
+            t.stringLiteral(Array.isArray(classes) ? classes.join(" ") : String(classes))
+          )
+        );
+      }
     }
   }
 };

@@ -73,7 +73,7 @@ export class CMBuilder {
     }
 
 
-    render({ children, variant, style, css, ifTrue, ...props }: CSSProps<any>, ref: any) {
+    render({ children, variant, style, css, ifTrue, __classNames, ...props }: CSSProps<any>, ref: any) {
         ifTrue = ifTrue !== undefined ? ifSelector(ifTrue) : undefined;
         let internalProps = Object.assign({}, props);
         const id = useLocalRef(newId);
@@ -90,11 +90,11 @@ export class CMBuilder {
         const _css = typeof css == "function" ? css(new CSSStyle()).toString() : css;
         // Memoized values
         const classNames = locMemo(() => {
-            const cls = ValueIdentity.getClasses(_css, Platform.OS, themeContext.systemThemes);
-            return cls;
-        }, _css, themeContext.systemThemes);
+            const str = `${_css ?? ""} ${__classNames ?? ""}`;
+            const cls = ValueIdentity.getClasses(str.trim(), Platform.OS, themeContext.systemThemes);
+            return cls
+        }, _css, themeContext.systemThemes, __classNames);
         const className = locMemo(() => classNames.join(" "), classNames);
-
         const dataSet =
             __DEV__ && Platform.OS === "web" && _css
                 ? { css: "__DEV__ CSS:" + _css, type: this.__name, classNames: className }

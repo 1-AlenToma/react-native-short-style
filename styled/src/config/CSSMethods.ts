@@ -1,7 +1,4 @@
-//import { globalData } from "../theme/ThemeContext";
-
 import { GlobalState } from "../Typse";
-
 let globalData: GlobalState;
 
 const getGlobalContext = () => globalData ?? (globalData = require("../theme/ThemeContext").globalData as GlobalState);
@@ -238,8 +235,8 @@ export const ValueIdentity = {
             getGlobalContext().tStorage.set(cacheKey, result);
         return result;
     },
-    getClasses: (css: string, platFormOS: CssIdentifierKey, globalStyle?: any, itemIndex?: number) => {
-        let items = ValueIdentity.splitCss(css);
+    getClasses: (css: string, platFormOS?: CssIdentifierKey, globalStyle?: any, itemIndex?: number) => {
+        let items = ValueIdentity.splitCss(css, platFormOS === undefined);
 
         let props: any = {};
         for (let item of items) {
@@ -254,7 +251,7 @@ export const ValueIdentity = {
 
             // 2. Handle OS flags
             let hasAnyOsFlag = false;
-            let matchesCurrentOs = false;
+            let matchesCurrentOs = platFormOS === undefined;
 
             for (const os of OS_KEYS) {
                 const checker = checkCssIdentifierExist(item, os as any);
@@ -273,8 +270,10 @@ export const ValueIdentity = {
             }
 
             const isClass = ValueIdentity.isClass(item);
+
             if (isClass)
                 item = item.trim().substring(1);
+
             if (item && (!ValueIdentity.has(item) || isClass || (globalStyle == undefined || item in globalStyle)) && !(item in props)) {
                 props[item] = item;
             }

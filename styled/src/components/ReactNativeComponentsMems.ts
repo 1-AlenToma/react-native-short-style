@@ -2,8 +2,9 @@ import * as Native from "react-native";
 import { ViewProps, TextProps, ScrollViewProps, TouchableOpacityProps, ImageProps, FlatListProps } from "react-native/types";
 import * as NativeSlider from '@miblanchard/react-native-slider';
 import { CreateViewWithMem } from "./helper";
-const AnimatedTouchable = Native.Animated.createAnimatedComponent(Native.TouchableOpacity);
+import { AnimatedStyledProps } from "../Typse";
 
+// Static components (use default S = StyledProps)
 export const View = CreateViewWithMem<Native.View, ViewProps>(Native.View);
 export const Slider = CreateViewWithMem<NativeSlider.Slider, NativeSlider.SliderProps>(NativeSlider.Slider, "Slider");
 export const Text = CreateViewWithMem<Native.Text, TextProps>(Native.Text, "Text");
@@ -14,7 +15,30 @@ export const TouchableOpacity = CreateViewWithMem<typeof Native.TouchableOpacity
 export const TouchableWithoutFeedback = CreateViewWithMem<Native.TouchableWithoutFeedback, Native.TouchableWithoutFeedbackProps>(Native.TouchableOpacity);
 export const TouchableNativeFeedback = CreateViewWithMem<Native.TouchableNativeFeedback, Native.TouchableNativeFeedbackProps>(Native.TouchableOpacity);
 export const Image = CreateViewWithMem<Native.Image, ImageProps>(Native.Image);
-export const AnimatedView = CreateViewWithMem<Native.View, ViewProps>(Native.Animated.View, "AnimatedView");
-export const AnimatedText = CreateViewWithMem<Native.Text, TextProps>(Native.Animated.Text, "AnimatedText");
-export const AnimatedTouchableOpacity = CreateViewWithMem<typeof Native.TouchableOpacity, TouchableOpacityProps>(AnimatedTouchable, "AnimatedTouchableOpacity");
-export const AnimatedScrollView = CreateViewWithMem<Native.ScrollView, ScrollViewProps>(Native.Animated.ScrollView, "AnimatedScrollView");
+
+// Animated components (pass AnimatedStyledProps as 3rd generic S)
+const AnimatedTouchable = Native.Animated.createAnimatedComponent(Native.TouchableOpacity);
+
+export const AnimatedView = CreateViewWithMem<
+    typeof Native.Animated.View,
+    ViewProps,
+    AnimatedStyledProps
+>(Native.Animated.View, "AnimatedView");
+
+export const AnimatedText = CreateViewWithMem<
+    Native.Text,
+    TextProps,
+    AnimatedStyledProps
+>(Native.Animated.Text, "AnimatedText");
+
+export const AnimatedTouchableOpacity = CreateViewWithMem<
+    typeof AnimatedTouchable,
+    TouchableOpacityProps,
+    AnimatedStyledProps
+>(AnimatedTouchable, "AnimatedTouchableOpacity");
+
+export const AnimatedScrollView = CreateViewWithMem<
+    Native.ScrollView,
+    ScrollViewProps,
+    AnimatedStyledProps
+>(Native.Animated.ScrollView, "AnimatedScrollView");
