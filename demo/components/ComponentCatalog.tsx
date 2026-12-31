@@ -572,7 +572,7 @@ const examples: ComponentExample[] = [
         render: state => (
             <View css="he-220 wi-100% bac-gray">
                 <Text>Floating action button preview</Text>
-                <Fab position="RightBottom" follow="Parent" prefix="+" blureScreen={false}>
+                <Fab position="RightBottom" follow="Parent" css="bac-red bor-30" prefix={<Icon type="AntDesign" size={30} css={x => x.co(".co-light")} name='plus' />} blureScreen={false}>
                     <Button text="Action one" onPress={() => state.setResult("FAB action one selected.")} />
                     <Button text="Action two" onPress={() => state.setResult("FAB action two selected.")} />
                 </Fab>
@@ -718,6 +718,7 @@ const examples: ComponentExample[] = [
         render: state => (
             <>
                 <NiceTextInput
+                    css="pa-5"
                     value={state.input}
                     onChangeText={value => {
                         state.setInput(value);
