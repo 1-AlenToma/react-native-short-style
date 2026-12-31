@@ -251,21 +251,22 @@ export const ValueIdentity = {
 
             // 2. Handle OS flags
             let hasAnyOsFlag = false;
-            let matchesCurrentOs = platFormOS === undefined;
-
-            for (const os of OS_KEYS) {
-                const checker = checkCssIdentifierExist(item, os as any);
-                if (checker.localExist() || checker.globalExist()) {
-                    hasAnyOsFlag = true;
-                    if (os === platFormOS) {
-                        matchesCurrentOs = true;
+            let matchesCurrentOs = false;
+            
+            if (item.includes("!"))
+                for (const os of OS_KEYS) {
+                    const checker = checkCssIdentifierExist(item, os as any);
+                    if (checker.localExist() || checker.globalExist()) {
+                        hasAnyOsFlag = true;
+                        if (os === platFormOS) {
+                            matchesCurrentOs = true;
+                        }
+                        item = checker.clear(item);
                     }
-                    item = checker.clear(item);
                 }
-            }
 
             // Only exclude if an OS flag was specified AND none matched platFormOS
-            if (hasAnyOsFlag && !matchesCurrentOs) {
+            if (hasAnyOsFlag && !matchesCurrentOs && platFormOS !== undefined) {
                 continue;
             }
 
