@@ -7,23 +7,105 @@ So like CSS you could have selectors like container > Button Text[children*='sub
 
 ## Installation
 
-```node
-npm install react-native-svg react-native-short-style
+Install the library in an existing Expo or React Native project. `react-native-svg` is a required peer dependency.
 
+### Expo
+
+```sh
+npm install react-native-short-style
+npx expo install react-native-svg
 ```
 
-## Babel.config
-`react-native-short-style` parse all `NestedStyleSheet`, `CSSStyleSheet` , `css` at build time. 
-that is why you will need to add `react-native-short-style/babel-style-transformer` plugins to your `build.config.js`
-here below is an example with expo.
-note: this is only applicable for version > `1.3.3`
+### React Native CLI
 
-from ver:1.4.1 `ifTrue prop` will be transformed to. so the component will not render until `ifTrue` is not `false` `if present`.
+```sh
+npm install react-native-short-style react-native-svg
+npx pod-install
+```
+
+Run `npx pod-install` for iOS projects after installing the native dependency.
+
+## Configure Babel
+
+The Babel transformer processes `css`, `NestedStyleSheet`, and `CSSStyleSheet` definitions at build time. For library versions newer than `1.3.3`, add it to the `plugins` array in your `babel.config.js`, keeping your existing presets and plugins.
+
+For an Expo app, your `babel.config.js` should include:
+
+```js
+module.exports = function (api) {
+  api.cache(true);
+
+  return {
+    presets: ["babel-preset-expo"],
+    plugins: ["react-native-short-style/babel-style-transformer"],
+  };
+};
+```
+
+Starting with version `1.4.1`, the transformer also converts the `ifTrue` prop into a conditional render:
 
 ```tsx
 <Text ifTrue={isVisible}>here</Text>
-// will be transformed to 
-{isVisible ? <Text>here</Text>: null}
+// becomes:
+{isVisible ? <Text>here</Text> : null}
+```
+
+Restart Metro with its cache cleared after changing Babel configuration (`npx expo start -c` for Expo, or `npx react-native start --reset-cache` for React Native CLI).
+
+## Quick start
+
+Wrap your app with `ThemeContainer` and pass it a theme pair from `getSystemTheme`. Use the library's styled components inside the provider:
+
+```tsx
+import {
+  getSystemTheme,
+  Text,
+  ThemeContainer,
+  View,
+} from "react-native-short-style";
+
+const themes = getSystemTheme("Tailwind");
+
+export default function App() {
+  return (
+    <ThemeContainer selectedIndex={0} themes={themes}>
+      <View css="fl-1 juc-center ali-center pa-16">
+        <Text css="fos-lg fow-bold co-blue">It works!</Text>
+      </View>
+    </ThemeContainer>
+  );
+}
+```
+
+### Reusable class rules
+
+Define a class key in `NestedStyleSheet` without a leading dot. Add the resulting styles to `ThemeContainer.defaultTheme`, then apply the class with a dot-prefixed token in the component's `css` prop. The same class can be used in selector rules:
+
+```tsx
+import {
+  getSystemTheme,
+  NestedStyleSheet,
+  Text,
+  ThemeContainer,
+  View,
+} from "react-native-short-style";
+
+const themes = getSystemTheme("Tailwind");
+const appStyles = NestedStyleSheet.create({
+  card: "pa-16 bor-8 bac-white",
+  "card > Text:first-child": "co-blue fow-bold",
+});
+
+export default function App() {
+  return (
+    <ThemeContainer selectedIndex={0} themes={themes} defaultTheme={appStyles}>
+      <View css=".card">
+        <Text>Profile</Text>
+        <Text>Reusable class styling</Text>
+      </View>
+    </ThemeContainer>
+  );
+}
 ```
 
 ## Mem
@@ -42,35 +124,11 @@ import {} from "react-native-short-style";
 This could be used insetad of `useCallback and useMemo`. for react `useCallback and useMemo` require the function to always be called, `locMem` generate random key by (`build.config.js`), so it will be bound by key instead.
 Note: only `locMem` and `locMemo` is used that way.
 be sure to not use those name on any other objects or functions.
-
-#### Babel.config
-
-```js
-const path = require("path");
-
-module.exports = function (api) {
-  api.cache(true);
-
-  return {
-    presets: [
-      "babel-preset-expo"
-    ],
-    plugins: [
-      "react-native-short-style/babel-style-transformer"
-    ],
-  };
-};
-
-
-```
 ## strictMode
 
 Note: `react-native-short-style` dose not work well with strictMode so remove React.StrictMode if you have it.
 
-App using react-native-short-style
-[Novelo](https://github.com/1-AlenToma/Novelo)
-
-Working Web Demo
+Documentations and CSS Playground
 [react-native-short-style](https://1-alentoma.github.io/react-native-short-style/)
 
 Additinally you could also simplify your styles like instead of background, simple do `bac-red .box fl-1 op:0.5` and so on, box is a class that exist in your stylesheet.

@@ -12,16 +12,31 @@ const validKeys = (key: string) => {
     console.warn(`style key(${key}) cannot start with ${key[0]}`);
 }
 const PARSED_FLAG = '__NestedStyleSheetParsed';
-export class NestedStyleSheet {
-  static create<T extends NamedStyles<T> | NamedStyles<any>>(obj: T & NamedStyles<any>): { [key: string]: number } {
 
-    if (!obj || (obj as any)[PARSED_FLAG] === true) {
+const parseStyleString = (str: string): Record<string, string> =>
+  Object.fromEntries(
+    [
+      ...str
+        .replace(/\/\*[\s\S]*?\*\//g, "") // Strip /* comments */
+        .matchAll(/([^{}]+)\{([^{}]+)\}/g),
+    ].map(([, sel, body]) => [
+      sel.trim(),
+      body.trim().replace(/\s+/g, " "),
+    ])
+  );
+export class NestedStyleSheet {
+  /**
+   * Creates theme rules keyed by class names or component selectors.
+   * Define class keys without a leading dot (for example, `card`) and apply
+   * them to a component with `.card` in its `css` prop.
+   */
+  static create<T extends NamedStyles<T> | NamedStyles<any> | (string & {})>(obj: (T & NamedStyles<any> | (string & {}))): { [key: string]: number } {
+    let oItem: any = typeof obj === "string" ? parseStyleString(obj) : obj;
+    if (!oItem || (oItem as any)[PARSED_FLAG] === true) {
       return obj as any;
     }
-    obj = { ...obj }
+    oItem = { ...oItem }
     let keysItems = Object.keys(obj);
-    let oItem: any = obj;
-
     while (keysItems.length > 0) {
       let key = keysItems.shift();
       validKeys(key);
@@ -82,3 +97,4 @@ export class NestedStyleSheet {
     return oItem;
   }
 };
+

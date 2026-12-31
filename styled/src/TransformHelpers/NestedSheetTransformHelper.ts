@@ -57,9 +57,7 @@ function isCssPath(cssFilePathOrCssString: string): boolean {
     return false;
 }
 
-export function isNestedStyleSheetCreate(
-    node: t.MemberExpression
-) {
+export function isNestedStyleSheetCreate(node: t.MemberExpression) {
 
     if (t.isIdentifier(node.object) && node.object.name?.indexOf("NestedStyleSheet") !== -1) {
         //  console.info("found NestedSheet")
@@ -83,10 +81,7 @@ export function isNestedStyleSheetCreate(
 }
 
 
-export function isCssStyleSheetCreate(
-    node: t.MemberExpression
-) {
-
+export function isCssStyleSheetCreate(node: t.MemberExpression) {
     if (t.isIdentifier(node.object) && node.object.name?.indexOf("CssStyleSheet") !== -1) {
         //  console.info("found CssStyleSheet")
         return true;
@@ -108,48 +103,25 @@ export function isCssStyleSheetCreate(
     return false;
 }
 export const nestedSheetExpression = (path) => {
-
-
     const callee = path.node.callee;
-
-
-    if (!t.isMemberExpression(callee))
-        return;
+    if (!t.isMemberExpression(callee)) return;
 
     if (isNestedStyleSheetCreate(callee)) {
-        const arg =
-            path.node.arguments[0];
+        const arg = path.node.arguments[0];
 
-
-
-        if (!t.isObjectExpression(arg))
+        if (
+            !t.isObjectExpression(arg) &&
+            !t.isTemplateLiteral(arg) &&
+            !t.isStringLiteral(arg)
+        ) {
             return;
+        }
 
         try {
+            const value = astToValue(arg, path);
+            const newValue = NestedStyleSheet.create(value);
 
-            const value =
-                astToValue(
-                    arg,
-                    path
-                );
-
-
-            // console.warn("Converting Value",value);
-
-
-            const newValue =
-                NestedStyleSheet.create(
-                    value
-                );
-
-
-            // console.warn("New Value",newValue);
-
-
-
-            path.replaceWith(
-                valueToAST(newValue)
-            );
+            path.replaceWith(valueToAST(newValue));
         } catch (e) {
             console.warn("babel-style-transformer:Warning", e);
         }

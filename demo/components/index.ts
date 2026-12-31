@@ -7,3 +7,4 @@ export * from "./ModalView";
 export * from "./ScrollMenuView";
 export * from "./AnimationBlock";
 export * from "./playGround";
+export * from "./ComponentCatalog";

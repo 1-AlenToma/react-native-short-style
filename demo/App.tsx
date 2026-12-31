@@ -17,7 +17,7 @@ import {
 } from 'react-native-short-style';
 import buildState from "react-smart-state";
 import GlobalStyles from './components/GlobalStyles';
-import { Block, BlockContainer, ButtonGroupView, InputForm, ModalView, MovingBall, ProgressView, ScrollMenuView, PlayGround } from './components';
+import { Block, BlockContainer, ButtonGroupView, ComponentCatalog, InputForm, ModalView, MovingBall, ProgressView, ScrollMenuView } from './components';
 import { newId } from 'react-native-short-style';
 import * as icons from "@expo/vector-icons";
 
@@ -26,6 +26,7 @@ const userDefined = {
   textStyle: "co-yellow pa-5 !important",
   "texto, texto Text>Text:eq-of-type(0)": "bac-green co-red textStyle-!important",
   "virtualItemSelector:not(>:has(selectedValue)):nth(even) *": x => x.baC("black").co("white").foW("bold").importantAll(),
+  code:"mat-8 pa-14 bor-8, bac-#f3f4f6 fow-500"
 }
 
 const addedIcons = {};
@@ -67,7 +68,8 @@ export default function App() {
         {debug ? (<View css={x => x.join("texto-!important wi-100%").co(".co-blue900").importantAll()}>
           <Text>hej jkhkjhasd <Text>test</Text></Text>
         </View>) : (
-          <TabBar lazyLoading={false}
+          <TabBar
+            lazyLoading={true}
             useReanimated={true}
             contentStyle={{
               maxHeight: "100%",
@@ -83,6 +85,9 @@ export default function App() {
             }}>
             <TabView ifTrue={debug} title='Home' icon={{ type: "MaterialCommunityIcons", name: "home", size: 20, css: "co:#000" }}>
               <Text>Home</Text>
+            </TabView>
+            <TabView title="Components" icon={{ type: "MaterialCommunityIcons", name: "view-grid", size: 20, css: "co:#000" }}>
+              <ComponentCatalog />
             </TabView>
             <TabView title='Themes' icon={{ type: "MaterialCommunityIcons", name: "home", size: 20, css: "co:#000" }}>
               <Fab follow="Window" style={{ bottom: 50 }} position="RightBottom"
@@ -111,9 +116,6 @@ export default function App() {
                   </ToolTip>
                 </Block>
 
-              </BlockContainer>
-              <BlockContainer>
-                <PlayGround />
               </BlockContainer>
               <BlockContainer>
                 <ButtonGroupView />

@@ -76,7 +76,7 @@ export const SliderView = (props: NativeSlider.SliderProps & {
                 onPressIn={locMem(() => state.sliding = true)}
                 disabled={btnValue != undefined && props.minimumValue >= btnValue}
                 whilePressed={minus} onPress={minus}></Button>
-            <Text ifTrue={props.showValue == true} css={locMem(x => x.joinLeft("_sliderThump di-flex mat-0 mal-5 mar-5 wi-20 he-24 bow-1 boc-gray").joinRight(props.showValueCss), props.showValueCss)}>
+            <Text ifTrue={props.showValue == true} css={locMem(x => x.joinLeft("_sliderThump di-flex mat-0-!important mal-5-!important mar-5-!important wi-20 he-24 bow-1 boc-gray").joinRight(props.showValueCss), props.showValueCss)}>
                 {`${readAble(btnValue as number, 1)}/${props.maximumValue}`}
             </Text>
             <Slider

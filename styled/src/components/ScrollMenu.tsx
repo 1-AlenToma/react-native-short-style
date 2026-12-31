@@ -18,7 +18,7 @@ export const ScrollMenu = React.memo<ScrollMenuProps>((props) => {
     }).ignore("size", "scrollView", "private").build();
     const { locMem } = useLocalMemo();
     const timer = useTimer(300);
-    const scrollToTimer = useTimer(100);
+    const scrollToTimer = useTimer(500);
     const onScroll = locMem((event: NativeSyntheticEvent<NativeScrollEvent>) => {
         if (!state.scrollView || !state.private.scrollEnabled) return;
 
@@ -40,7 +40,7 @@ export const ScrollMenu = React.memo<ScrollMenuProps>((props) => {
         });
     }, props.scrollViewProps?.onScroll, props.horizontal);
 
-    const scrollto = locMem((animate: boolean = true) => {
+    const scrollto = locMem((animate: boolean = true, fromclick: boolean = false) => {
         //   state.private.scrollEnabled = false;
         scrollToTimer(() => {
             if (!state.scrollView)
@@ -52,17 +52,21 @@ export const ScrollMenu = React.memo<ScrollMenuProps>((props) => {
                 else state.scrollView.scrollTo({ y: size.height * state.selectedIndex, animated: animate });
                 // state.scrollEnabled = true;
             }
-        });
+        }, fromclick ? 0 : undefined);
     }, onScroll)
 
     React.useEffect(() => {
-        if (state.selectedIndex != props.selectedIndex)
+        if (state.selectedIndex != props.selectedIndex) {
             state.selectedIndex = props.selectedIndex;
+            scrollto(props.animate ?? false, true)
+        }
     }, [props.selectedIndex]);
 
     state.useEffect(() => {
-        scrollto(props.animate ?? false);
-        props.onChange?.(state.selectedIndex);
+        if (state.selectedIndex != props.selectedIndex) {
+            scrollto(props.animate ?? false);
+            props.onChange?.(state.selectedIndex);
+        }
     }, "selectedIndex")
 
     globalData.useEffect(() => {

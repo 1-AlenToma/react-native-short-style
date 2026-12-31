@@ -111,8 +111,8 @@ export type CustomAnimatedValue = {
 // Allows Animated.Value, AnimatedInterpolation, CustomAnimatedValue, or SharedValue on ANY ViewStyle prop
 export type ExtendedAnimatedStyle<T> = {
     [K in keyof T]?: T[K] extends Array<infer U>
-        ? Array<ExtendedAnimatedStyle<U>>
-        : T[K] | ReactNative.Animated.Value | ReactNative.Animated.AnimatedInterpolation<string | number> | CustomAnimatedValue | { readonly value: any };
+    ? Array<ExtendedAnimatedStyle<U>>
+    : T[K] | ReactNative.Animated.Value | ReactNative.Animated.AnimatedInterpolation<string | number> | CustomAnimatedValue | { readonly value: any };
 };
 
 export type AnimatedViewStyle = ReactNative.StyleProp<
@@ -434,9 +434,8 @@ export type TabBarProps = StyledProps & {
     disableScrolling?: boolean;
     footer?: React.ReactNode;
     disableSwipe?: boolean;
-    onSwipe?: () => boolean;
+    onSwipe?: (selectedTab: number) => boolean;
     contentStyle?: ViewStyle,
-    containerViewStyle?: GenericCSS<ViewStyle, CSS_String>,
     header?: {
         style?: GenericCSS<ViewStyle, CSS_String>;
         textStyle?: GenericCSS<TextStyle, CSS_String>;
