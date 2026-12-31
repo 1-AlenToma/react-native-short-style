@@ -104,13 +104,16 @@ const ThemeInternalContainer = ({ children }: any) => {
 export const ThemeContainer = (props: IThemeContext & { children: any }) => {
 
     globalData.useHook("window").on(() => props.triggerAppUpdateOnWindowResize === true);
-    // globalData.useBind("dynamicGeneratedStyle");
+    globalData.useHook("dynamicGeneratedStyle");
     const [injectedStyles, setInjectedStyles] = React.useState<any>(); // this is only internal for demo
 
     React.useEffect(() => {
         let events = globalData.appStart();
         return () => events.forEach(x => x?.remove?.());
     }, []);
+
+
+
 
     if (props.storage && globalData.storage !== props.storage)
         globalData.storage = props.storage;

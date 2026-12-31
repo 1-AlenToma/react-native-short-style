@@ -79,6 +79,11 @@ export const checkCssIdentifierExist = (css: string, key: CssIdentifierKey) => {
                 return targetCss;
             return targetCss.replace(new RegExp(`(-)?!${key}\\b`, "gi"), "");
         },
+        clearGlobal: (targetCss: string) => {
+            if (typeof targetCss !== "string")
+                return targetCss;
+            return targetCss.replace(new RegExp(`(^|[^-])!${key}\\b`, "gi"), "");
+        },
         clearLocal: (targetCss: string) => {
             if (typeof targetCss !== "string")
                 return targetCss;
@@ -104,20 +109,23 @@ export const ValueIdentity = {
             macos: false,
             web: false,
             important: false,
-            isClass: ValueIdentity.isClass(value),
+            isClassName: ValueIdentity.isClass(value),
             value,
             hasFlag: false,
             supprtedPlatForm: true,
         };
 
+
         // Check and strip all identifiers dynamically
-        for (const idKey of IDENTIFIER_KEYS) {
-            const checker = checkCssIdentifierExist(flags.value, idKey);
-            flags.value = checker.clear(flags.value);
-            if (flags.value.toLowerCase() === `!${idKey}`) {
-                flags.isClass = true;
+        if (value.includes("!"))
+            for (const idKey of IDENTIFIER_KEYS) {
+                const checker = checkCssIdentifierExist(flags.value, idKey);
+                flags[idKey] = checker.localExist() || checker.globalExist();
+                flags.value = checker.clear(flags.value);
+                if (flags.value.toLowerCase() === `!${idKey}`) {
+                    flags.isClassName = true;
+                }
             }
-        }
 
         flags.hasFlag = flags.android || flags.ios || flags.macos || flags.web || flags.windows;
 
@@ -127,22 +135,7 @@ export const ValueIdentity = {
     },
     keyValue: (value: string, platformOs?: CssIdentifierKey) => {
         value = value.trim();
-        let isClassName = false;
-        let parts = value.split(":");
-
-        // Fallback to '-' if ':' is not present
-        if (parts.length < 2) {
-            parts = value.split("-");
-        }
-
-        const key = parts[0];
-        let parsedValue = parts.slice(1).join("-");
-
-        // Check for .className notation
-        if (!(/^(\.( +)?(\d))/g.test(parsedValue.trim())) && parsedValue.trim().startsWith(".")) {
-            isClassName = true;
-            parsedValue = parsedValue.slice(1);
-        }
+        let isClassName = value === "!important" || ValueIdentity.isClass(value);
 
         // Initialize all flags to false
         const flags = {
@@ -152,22 +145,40 @@ export const ValueIdentity = {
             macos: false,
             web: false,
             hasFlag: false,
-            important: false,
+            important: value === "!important",
             supprtedPlatForm: true,
         };
 
+
         // Check and strip all identifiers dynamically
-        for (const idKey of IDENTIFIER_KEYS) {
-            const checker = checkCssIdentifierExist(parsedValue, idKey);
-            if (checker.localExist()) {
-                parsedValue = checker.clear(parsedValue);
-                flags[idKey] = true;
-            } else if (parsedValue.toLowerCase() === `!${idKey}`) {
-                flags[idKey] = true;
-                isClassName = true;
-                parsedValue = key;
+        if (value.includes("!"))
+            for (const idKey of IDENTIFIER_KEYS) {
+                const checker = checkCssIdentifierExist(value, idKey);
+                flags[idKey] = checker.localExist();
+                value = checker.clear(value);
             }
+
+        let parts = value.split(":")
+
+        // Fallback to '-' if ':' is not present
+        if (parts.length < 2) {
+            parts = value.split("-")
         }
+
+        const key = parts[0];
+
+
+        let parsedValue = parts.slice(1).join("-");
+        if (parts.length == 1) {
+            parsedValue = key;
+            isClassName = true;
+        }
+        // Check for .className notation
+        if (!(/^(\.( +)?(\d))/g.test(parsedValue.trim())) && parsedValue.trim().startsWith(".")) {
+            isClassName = true;
+            parsedValue = parsedValue.slice(1);
+        }
+
 
         flags.hasFlag = flags.android || flags.ios || flags.macos || flags.web || flags.windows;
 

@@ -73,9 +73,10 @@ delete require.cache[require.resolve(generatedFilePath)];
 const generatedStyles = require(generatedFilePath).default;
 const key = "style-joiner.ts";
 let data = { ...generatedStyles }
-let subData = { ...themeStyle(), ...ComponentsStyles };
-data[key] = subData;
-data = readDynamicStyles({}, data, LibStyle);
+data = readDynamicStyles({}, data);
+data["LibStyle"] = LibStyle;
+data["themeStyle"] = themeStyle();
+data["ComponentsStyles"] = ComponentsStyles;
 const jsContent = `"use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.default = ${JSON.stringify(data, null, 2)};

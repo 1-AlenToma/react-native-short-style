@@ -21,6 +21,7 @@ import { Block, BlockContainer, ButtonGroupView, InputForm, ModalView, MovingBal
 import { newId } from 'react-native-short-style';
 import * as icons from "@expo/vector-icons";
 
+
 const userDefined = {
   textStyle: "co-yellow pa-5 !important",
   "texto, texto Text>Text:eq-of-type(0)": "bac-green co-red textStyle-!important",
@@ -66,12 +67,16 @@ export default function App() {
         {debug ? (<View css={x => x.join("texto-!important wi-100%").co(".co-blue900").importantAll()}>
           <Text>hej jkhkjhasd <Text>test</Text></Text>
         </View>) : (
-          <TabBar lazyLoading={true} css="wi-100% fl-1" position='Bottom'
+          <TabBar lazyLoading={false}
+            useReanimated={true}
+            contentStyle={{
+              maxHeight: "100%",
+            }} css="wi-100% fl-1" position='Bottom'
             header={{
               selectedIconStyle: "color:red",
               style: x => x.baC("#ffffff"),
-              textStyle: x => x.co("#000").paL(5),
-              menuItemStyle: "",
+              textStyle: x => x.co("#000").paL(5).maW("85%"),
+              menuItemStyle: "fld-row",
               overlayStyle: {
                 content: x => x.baC("#8a88ee").op(.4)
               }

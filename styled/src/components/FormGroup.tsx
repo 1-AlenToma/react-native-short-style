@@ -54,7 +54,7 @@ export const FormGroup = (props: FormGroupProps & { children: (React.ReactElemen
     return (
         <ForGroupContext.Provider value={locMem({ labelPosition: props.labelPosition }, props.labelPosition)}>
             <View style={props.style} css={locMem(x => x.cls("_formGroup FormGroup").maT(30).joinRight(props.css), props.css)}>
-                <View ifTrue={props.title != undefined && props.formStyle == "Headless"} css="headerLine">
+                <View ifTrue={props.title != undefined && props.formStyle == "Headless"} css=".headerLine">
                     <View css="bac-transparent">
                         <Text numberOfLines={1}>{props.title}</Text>
                     </View>

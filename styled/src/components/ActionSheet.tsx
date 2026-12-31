@@ -98,7 +98,7 @@ export const ActionSheet = (props: ActionSheetProps) => {
         }
 
         const fn = !isVertical ? animateXAsync : animateYAsync;
-        blurAnimation.animateXAsync(show ? 1 : 0, undefined, 20)
+        blurAnimation.animateXAsync(show ? 1 : 0, undefined, 200)
         await fn(firstValue(show && state.refItem.loaded),
             () => {
                 state.batch(() => {

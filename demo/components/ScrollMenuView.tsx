@@ -19,7 +19,7 @@ export const ScrollMenuView = () => {
 
             </ActionSheet>
             <ScrollMenu
-                style={{ padding: 10 }}
+                style={{ padding: 10, flexGrow: 1 }}
                 horizontal={false}
                 onChange={index => state.selectedIndex = index}
                 selectedIndex={state.selectedIndex}>

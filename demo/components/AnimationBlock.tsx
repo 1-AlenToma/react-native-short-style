@@ -17,7 +17,7 @@ function randomInt(min: number, max: number) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 export const MovingBall = () => {
-    const { locMem } = useLocalMemo();
+    
     const ballSize = 50;
     const speed = 200; // pixels per second
     const updateInterval = 60; // min ms between updates
@@ -33,7 +33,8 @@ export const MovingBall = () => {
         lastTime: 0,
         bacIndex: 0,
         sliderValue: speed
-    }).build();
+    }).timeout(1).build();
+    const { locMem } = useLocalMemo(state);
 
     useEffect(() => {
         let animationFrame: any;
@@ -90,16 +91,15 @@ export const MovingBall = () => {
         };
     }, [state.container]);
 
-    //console.log(`co-${colorCls[state.bacIndex]}`)
+    const progress = Math.min(1, Math.max(0, (state.sliderValue - 100) / (2000 - 100)));
     return (
         <View
             css="bac-black fl-1 juc-center ali-center"
             onLayout={locMem(({ nativeEvent }) => {
                 state.container = nativeEvent.layout;
-            })}
-        >
-            <FormItem title="Speed" css="he-100 wi-200 op-0.5">
-                <ProgressBar value={state.sliderValue} />
+            })}>
+            <FormItem title="Speed" css="wi-200 op-0.9">
+                <ProgressBar value={progress} speed={1000} />
                 <SliderView
                     css="mat:30"
                     animationType="spring"

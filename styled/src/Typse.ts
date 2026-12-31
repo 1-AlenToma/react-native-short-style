@@ -93,10 +93,34 @@ type TextCustomInputProps = StyledProps & TextInputProps & {
     mode: "Outlined" | "Flat" | "Normal"
 }
 
-export type ViewStyle = (ReactNative.StyleProp<ReactNative.ViewStyle>);
 
+
+export type CustomAnimatedValue = {
+    _raw?: any;
+    _offset?: any;
+    value?: number; // Optional so Reanimated axis doesn't trigger render-read warnings
+    getValue?: () => number;
+    setValue: (v: number) => void;
+    setOffset: (o: number) => void;
+    flattenOffset: () => void;
+    extractOffset: () => void;
+    stopAnimation: (callback?: (value: number) => void) => void;
+    interpolate: (config: any) => any;
+};
+
+// Allows Animated.Value, AnimatedInterpolation, CustomAnimatedValue, or SharedValue on ANY ViewStyle prop
+export type ExtendedAnimatedStyle<T> = {
+    [K in keyof T]?: T[K] extends Array<infer U>
+        ? Array<ExtendedAnimatedStyle<U>>
+        : T[K] | ReactNative.Animated.Value | ReactNative.Animated.AnimatedInterpolation<string | number> | CustomAnimatedValue | { readonly value: any };
+};
+
+export type AnimatedViewStyle = ReactNative.StyleProp<
+    ReactNative.Animated.WithAnimatedValue<ReactNative.ViewStyle> | ExtendedAnimatedStyle<ReactNative.ViewStyle>
+>;
+
+export type ViewStyle = ReactNative.StyleProp<ReactNative.ViewStyle>;
 export type TextStyle = ReactNative.StyleProp<ReactNative.TextStyle>;
-
 export type ICSS = {
     props: string[]; // .button etc
 }
@@ -151,6 +175,7 @@ export type SelectorPart = {
 
 export type GenericCSS<A, B = CSS_String, C = {}, D = {}, E = {}> = A | B | C | D | E;
 
+
 export type StyledProps = {
     css?: CSS_String;
     ifTrue?: ((() => boolean) | boolean);
@@ -159,6 +184,10 @@ export type StyledProps = {
     inspectDisplayName?: string;
     logGeneratedCSS?: { logIdentifier?: string; }
 };
+
+export type AnimatedStyledProps = Omit<StyledProps, "style"> & {
+    style?: AnimatedViewStyle;
+}
 export type IConType =
     | 'AntDesign'
     | 'Entypo'
@@ -539,12 +568,13 @@ export type FormGroupProps = StyledProps & {
     labelPosition?: "Left" | "Top",
 }
 
-export type GenericViewProps<T, P> = P & StyledProps & MouseProps & {
-    ref?: React.Ref<T>
+export type GenericViewProps<T, P, S = StyledProps> = P & S & MouseProps & {
+    ref?: React.Ref<T>;
     [key: string]: any;
-}
-export type GenericView<T, P> = Omit<T, "props" | "ref"> & {
-    props: GenericViewProps<T, P>;
+};
+
+export type GenericView<T, P, S = StyledProps> = Omit<T, "props" | "ref"> & {
+    props: GenericViewProps<T, P, S>;
 };
 
 export type PageRef = {
@@ -569,7 +599,7 @@ export type PagerProps = StyledProps & {
     onEndReachedThreshold?: number;
 }
 
-export type BlurProps = StyledProps & TouchableOpacityProps;
+export type BlurProps = AnimatedStyledProps & Omit<TouchableOpacityProps, "style">;
 
 export type CSSStorage = {
     delete: (key: string) => void;

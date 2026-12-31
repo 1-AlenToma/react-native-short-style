@@ -6,7 +6,8 @@ import { DropdownItem, DropdownListProps, DropdownRefItem, Size } from "../Typse
 import { Modal } from "./Modal";
 import { ActionSheet } from "./ActionSheet";
 import { Icon, LibIcon } from "./Icon";
-import { TabBar, TabView } from "./TabBar";
+import { TabBar } from "./TabBar";
+import { TabView } from "./TabBarComponents";
 import { VirtualScroller } from "./VirtualScroller";
 import { useLocalMemo, useTimer } from "../hooks";
 import { Platform } from "react-native";

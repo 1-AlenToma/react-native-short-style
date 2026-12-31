@@ -23,3 +23,5 @@ export * from "./VirtualScroller";
 export * from "./ReadyView";
 export * from "./helper";
 export * from "./NiceTextInput";
+export * from "./TabBar";
+export { TabView } from "./TabBarComponents";

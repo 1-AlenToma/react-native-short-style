@@ -110,8 +110,12 @@ export abstract class ExtraCssStyle {
     cls(...cls: classNames[]) {
 
         cls.forEach(x => {
-            if (x)
-                this.value += ` ${x.trim().startsWith(".") ? "" : "."}${x}`;
+            if (x) {
+                x.split(".").filter(Boolean).forEach(cls => {
+                    this.value += ` ${cls.trim().startsWith(".") ? "" : "."}${cls}`;
+                })
+            }
+
         });
 
         return this;

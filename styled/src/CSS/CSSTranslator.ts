@@ -36,7 +36,8 @@ const resolveClassStyle = (token: any, CSS: Record<string, any>, commingForm?: "
   const tokenSpec = typeof token === "string" ? ValueIdentity.platform(token, Platform.OS) : token;
   if (!tokenSpec.supprtedPlatForm)
     return "InvalidPlatform";
-  const cleanName = tokenSpec.isClass ? tokenSpec.value.trim().substring(1) : tokenSpec.value?.trim();
+
+  const cleanName = tokenSpec.isClassName && tokenSpec.value?.trim().startsWith(".") ? tokenSpec.value.trim().substring(1) : tokenSpec.value?.trim();
   let style = CSS[cleanName] ?? CSS[cleanName.toLowerCase()];
   return style;
 };
@@ -116,8 +117,10 @@ export const css_translator = (
 
     const CSS = styleFile ?? {};
     const items = ValueIdentity.splitCss(css) ?? [];
-    const globalImportant = checkCssIdentifierExist(css, "important").globalExist();
-
+    const gChecker = checkCssIdentifierExist(css, "important")
+    const globalImportant = gChecker.globalExist();
+    if (globalImportant)
+      css = gChecker.clearGlobal(css)
     const cssItem: Record<string, any> = {};
     const important: Record<string, any> = {};
 
@@ -126,6 +129,7 @@ export const css_translator = (
       if (!token || IDENTIFIER_KEYS.some(x => `!${x}` === token)) {
         continue
       };
+
       const localImportant = checkCssIdentifierExist(token, "important").localExist()
       // 2. Check if token matches a class/rule in `styleFile`
       let style = resolveClassStyle(token, CSS, "CssTranslator");
@@ -145,9 +149,9 @@ export const css_translator = (
           : checkObject(checkNumber(kValue.value));
 
         if (typeof value === "string" && /(undefined|null)/i.test(value)) {
-          value = undefined;
+          value = null;
         } else if (kValue.isClassName) {
-          const classRef = resolveClassStyle(value, CSS, "CssTranslator");
+          const classRef = resolveClassStyle(kValue, CSS, "CssTranslator");
           if (!classRef) continue; // Unused class reference in this context
           value = typeof classRef === "object" ? Object.values(classRef)[0] : classRef;
         }

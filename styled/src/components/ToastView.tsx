@@ -34,7 +34,7 @@ export const ToastView = () => {
         if (state.counter < 1)
             timer(() => startCounter());
         else state.visible = false;
-    }, data.loader)
+    }, data.loader, data)
 
 
     if (state.size) {
@@ -65,7 +65,7 @@ export const ToastView = () => {
                 timer.clear();
             }
         });
-    })
+    }, globalData.alertViewData.toastData)
 
     globalData.useEffect(() => {
         state.counter = 0;

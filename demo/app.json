@@ -3,7 +3,15 @@
     "name": "react-native-short-style-demo",
     "slug": "react-native-short-style",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
+    "jsEngine": "hermes",
+    "androidStatusBar": {
+      "hidden": false,
+      "translucent": false
+    },
+    "androidNavigationBar": {
+      "visible": "leanback"
+    },
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {

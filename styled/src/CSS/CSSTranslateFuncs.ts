@@ -1,5 +1,5 @@
 import { CSSStyle, CSSStyleSheetStyle } from "./CSSStyle";
-import { ValueIdentity, checkCssIdentifierExist } from "../config/CSSMethods";
+import { IDENTIFIER_KEYS, ValueIdentity, checkCssIdentifierExist } from "../config/CSSMethods";
 import { ShortCSS } from "../CSS_Props_Keys/validStyles";
 import { StylesAttributes } from "../CSS_Props_Keys/style-attributes";
 const isDev =
@@ -186,7 +186,7 @@ export const internalTranslation = (css: string, selector: string) => {
                     : checkObject(checkNumber(kValue.value));
 
                 if (typeof value === "string" && /^(undefined|null)$/i.test(value)) {
-                    value = undefined;
+                    value = null;
                 } else if (kValue.isClassName) {
                     _css += ` ${token}`;
                     continue;
@@ -206,7 +206,12 @@ export const internalTranslation = (css: string, selector: string) => {
                         );
                     }
                     const serializedVal = typeof value === "object" ? JSON.stringify(value) : value;
-                    _css += ` ${propName ?? kValue.key}-${serializedVal}${kValue.important ? "-!important" : ""}`;
+
+                    _css += ` ${propName ?? kValue.key}-${serializedVal}`;
+                    for (let pl of IDENTIFIER_KEYS) {
+                        if (kValue[pl])
+                            _css += `-!${pl}`;
+                    }
                     continue;
                 }
             }

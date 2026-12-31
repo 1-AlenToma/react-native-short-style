@@ -73,7 +73,13 @@
     "@miblanchard/react-native-slider": "*",
     "css-to-react-native": "*",
     "lucide-react-native": "^1.96.0",
-    "react-smart-state": "^1.1.6"
+    "react-smart-state": "^1.1.6",
+    "react-native-reanimated": ">=3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native-reanimated": {
+      "optional": true
+    }
   },
   "allowScripts": {
     "core-js@2.6.12": false,

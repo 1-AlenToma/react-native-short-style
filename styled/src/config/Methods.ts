@@ -76,8 +76,9 @@ export const useCurrentTheme = (context: IThemeContext, dynamicThemes?: any, inj
     if (changed) {
         injectedStyles.current = injectedStyle;
         if (changed && context.themes.length > 0) {
+            const { LibStyle, themeStyle, ComponentsStyles, ...rest } = dynamicThemes;
             let selectedTheme = serilizeCssStyle(context.defaultTheme, context.themes[context.selectedIndex], injectedStyle ?? {}, globalData.dynamicGeneratedStyle ?? {});
-            themes[context.selectedIndex] = { ...dynamicThemes, ...selectedTheme }
+            themes[context.selectedIndex] = { ...themeStyle, ...LibStyle, ...ComponentsStyles, ...rest, ...selectedTheme }
         }
     }
 

@@ -78,7 +78,7 @@ export const Modal = (props: ModalProps) => {
                     ], props.style, transform.opacity, transform.scale)}>
                     <View ifTrue={props.addCloser == true || props.header != undefined} css={locMem(x => x.joinLeft("mah-40 mih-20 wi-100% juc-center").baC(".co-transparent").joinRight(props.headerContainerStyle))}>
                         {props.header && (typeof props.header == "string" ? <Text css="fos-lg fow:bold">{props.header}</Text> : props.header)}
-                        <View ifTrue={props.addCloser == true} css={locMem(x => x.cls("_modalClose").to(-2).baC(".co-transparent"))}>
+                        <View ifTrue={props.addCloser == true} css={locMem(x => x.cls("_modalClose").baC(".co-transparent"))}>
                             <Button
                                 ifTrue={props.addCloser == true}
                                 onPress={locMem(() => toggle(false), toggle)}
