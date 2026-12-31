@@ -45,9 +45,9 @@ module.exports = function (api) {
 Starting with version `1.4.1`, the transformer also converts the `ifTrue` prop into a conditional render:
 
 ```tsx
-<Text ifTrue={isVisible}>here</Text>
+<Text ifTrue={isVisible === true}>here</Text>
 // becomes:
-{isVisible ? <Text>here</Text> : null}
+{ifSelector(ifTrue) ? <Text>here</Text> : null}
 ```
 
 Restart Metro with its cache cleared after changing Babel configuration (`npx expo start -c` for Expo, or `npx react-native start --reset-cache` for React Native CLI).
@@ -128,7 +128,7 @@ be sure to not use those name on any other objects or functions.
 
 Note: `react-native-short-style` dose not work well with strictMode so remove React.StrictMode if you have it.
 
-Documentations and CSS Playground
+### Documentations and CSS Playground
 [react-native-short-style](https://1-alentoma.github.io/react-native-short-style/)
 
 Additinally you could also simplify your styles like instead of background, simple do `bac-red .box fl-1 op:0.5` and so on, box is a class that exist in your stylesheet.
@@ -146,10 +146,12 @@ The overriden rules are as follow. css prop override NestedStyleSheet, and style
 
 Note: Do not use dynamic style in css to much, eg a moving ball as its value changes to much and the lib caches all css values. The cache have max size and it will reset when the size reaches, so no need to be worry even if you dynamic css
 
-```ts 
-
 ## `Platform.OS`
 like `!important` you could also specify `Platform` eg `he-100-!web he-50-!android` or use a global syntax like `he-100 !web` this will only applied to `Web`
+
+```ts 
+
+
 
 /// the current code is used for View
  const View = CreateView<Native.View, ViewProps>(Native.View);
