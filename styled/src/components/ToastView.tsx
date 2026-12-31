@@ -128,8 +128,8 @@ export const ToastView = () => {
             }, state.size, animate.y, globalData.window.width, data.position)} css={locMem(x => x.cls("_toast").joinRight(typeInfo.css).zI(999).joinRight(data.css), data.css, typeInfo.css)}>
             <View>
                 <View css={locMem(x => x.cls("_abc").fl(1).fillView().to(0).ri(5).zI(3).juC("flex-start").alI("flex-end").baC(".co-transparent"))}>
-                    <TouchableOpacity onPress={locMem(() => state.visible = false)} css="wi-15">
-                        {data.closeIcon ?? <LibIcon css="co:white" name={X} size={20} />}
+                    <TouchableOpacity onPress={locMem(() => state.visible = false)} css="wi-20 bac-transparent-!important">
+                        {data.closeIcon ?? <LibIcon css="co-red" name={X} size={20} />}
                     </TouchableOpacity>
                 </View>
                 <View ifTrue={data.icon != undefined || typeInfo.icon != undefined} css="fl:1 maw:40 zi:1 bac:transparent">

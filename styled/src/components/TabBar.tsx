@@ -344,7 +344,7 @@ const ReAnimateTabBar = (props: TabBarProps) => {
         refItem: {
             containerWidth: 0,
             menuItemWidth: 0,
-            rItems: children.map(() => {}) as any as MenuChildren[],
+            rItems: children.map(() => { }) as any as MenuChildren[],
             loadedViews: temp,
             startValue: undefined as number | undefined,
             handled: false,
@@ -511,7 +511,7 @@ const ReAnimateTabBar = (props: TabBarProps) => {
     assign();
 
     const contextValue: ITabBarContext = {
-        onChange: (index: number) => {},
+        onChange: (index: number) => { },
         onMenuChange: (index?: number, menuItemWidth?: number) => {
             if (index != undefined) loadChildren(index);
             else if (menuItemWidth !== undefined) {
@@ -531,7 +531,7 @@ const ReAnimateTabBar = (props: TabBarProps) => {
         return {
             transform: [{ translateX: `${percentOffset}%` }],
         };
-    }, [count]);
+    }, Platform.OS == "web" ? [count] : undefined);
 
     const tabMenu =
         visibleChildren.length > 1 ? (
