@@ -87,7 +87,7 @@ export class CMBuilder {
         const childrenArray = React.Children.toArray(children).filter(Boolean);
         let childTotal = 0;
         const isTextWeb = CM.displayName === "Text" && Platform.OS === "web";
-        const _css = typeof css == "function" ? css(new CSSStyle()).toString() : css;
+        const _css = locMemo(() => (typeof css == "function" ? css(new CSSStyle()).toString() : css), css);
         // Memoized values
         const classNames = locMemo(() => {
             const str = `${_css ?? ""} ${__classNames ?? ""}`;
