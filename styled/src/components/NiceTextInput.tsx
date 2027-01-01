@@ -1,16 +1,16 @@
 
 import State from "react-smart-state";
 import { Loader, Opacity } from "lucide-react-native"
-import { Search } from "lucide-react-native";
+import { Search, X } from "lucide-react-native";
 import { useLocalMemo, useTimer } from "../hooks";
 import { TextInput, TouchableOpacity, View } from "./ReactNativeComponents";
-import { Icon, LibIcon } from "./Icon";
+import { LibIcon } from "./Icon";
 import { NiceTextInputProps } from "../Typse";
 import { useEffect, useRef } from "react";
 import { Platform } from "react-native";
 
 
-export const NiceTextInput = ({ searchIcon, showLoader, searchIconCss, containerCss, loadingElement, clearIcon, autoFocus, ...props }: NiceTextInputProps) => {
+export const NiceTextInput = ({ searchIcon, showLoader, searchIconCss, hideIcon, containerCss, loadingElement, clearIcon, autoFocus, ...props }: NiceTextInputProps) => {
     const state = State({
         hasFocus: false,
         autoFocus: Boolean(autoFocus)
@@ -36,10 +36,10 @@ export const NiceTextInput = ({ searchIcon, showLoader, searchIconCss, container
     return (
         <View css={locMem(x => x.join("fl-1 he-30 bac-transparent bor-5 bow-1 boc-gray fld-row juc-center ali-center").if(state.hasFocus, x => x.join("boc-blue")).joinRight(containerCss), containerCss, state.hasFocus)}>
             <LibIcon
-                ifTrue={searchIcon === undefined}
+                ifTrue={searchIcon === undefined && hideIcon !== true}
                 name={Search} size={20}
                 css={locMem(x => x.join("mal-5 par-2").joinRight(searchIconCss), searchIconCss)} />
-            {searchIcon?.(showLoader, state.hasFocus) ?? null}
+            {hideIcon ? searchIcon?.(showLoader, state.hasFocus) ?? null : null}
             <TextInput {...props}
                 ref={refInput}
                 onFocus={locMem((e) => {
@@ -76,7 +76,7 @@ export const NiceTextInput = ({ searchIcon, showLoader, searchIconCss, container
                         refInput.current?.clear();
                         props.onChangeText?.("")
                     }, props.onChangeText)}>
-                    <Icon ifTrue={clearIcon === undefined} name="clear" type="MaterialIcons" size={20} css="pal-5 par-2" />
+                    <LibIcon ifTrue={clearIcon === undefined} name={X} size={20} css="pal-5 par-2" />
                     {clearIcon?.(showLoader, state.hasFocus) ?? null}
                 </TouchableOpacity>
             </View>

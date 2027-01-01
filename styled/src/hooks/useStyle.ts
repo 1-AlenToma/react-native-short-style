@@ -2,6 +2,7 @@ import { clearCss, object_translator, css_translator } from "../CSS/CSSTranslato
 import { IParent, SelectorPart, StyleContextType, IPositionContext } from "../Typse";
 import * as React from "react";
 import { useLocalMemo } from "./useLocalMemo";
+import { getSelectorRuleCandidates } from "./SelectorRuleIndex";
 export const PositionContext = React.createContext<IPositionContext>({ index: 0, parentId: "__0__" })
 
 
@@ -241,8 +242,6 @@ export function useStyled(
     systemTheme?: any
 ) {
     const id = `${parentId}_useStyled`;
-    const { locMemo } = useLocalMemo();
-
     // 1. Only clear CSS when unmounting or when parentId changes
     React.useEffect(() => {
         return () => {
@@ -251,7 +250,7 @@ export function useStyled(
     }, [parentId, id]);
 
     // 2. Memoize selector matching and style resolution
-    const computedStyle = locMemo(() => {
+    const computedStyle = React.useMemo(() => {
         try {
             const current = variant ? `${type}.${variant}` : type;
             const classNames = thisParent?.classPath ?? [];
@@ -268,46 +267,52 @@ export function useStyled(
             let merged: Record<string, any> = {};
             let important: Record<string, any> = {};
 
-            for (const rule of context.rules) {
-                for (const item of rule.parsedSelector) {
-                    const lastPart = item[item.length - 1];
+            const currentNode = fullPath[fullPath.length - 1];
+            const candidates = getSelectorRuleCandidates(context.rules, currentNode);
 
-                    if (lastPart && lastPart.type !== "*" && !fullPath[fullPath.length - 1].includes(lastPart.type)) {
-                        continue;
-                    }
-
-                    if (!matchSelector(fullPath, item, indices, totals, totalTypes, typeIndex, props)) {
-                        continue;
-                    }
-
-                    if (typeof rule.style === "string") {
-                        const { important: stImportant, ...restSt } = css_translator(
-                            rule.style,
-                            systemTheme,
-                            rule.style
-                        );
-                        Object.assign(merged, restSt);
-                        if (stImportant) {
-                            Object.assign(important, stImportant);
-                        }
-                    } else {
-                        const { important: subImportant, ...rest } = object_translator(rule.style, systemTheme);
-                        Object.assign(merged, rest);
-                        if (subImportant)
-                            Object.assign(important, subImportant);
-
+            for (const candidate of candidates) {
+                const rule = context.rules[candidate.ruleIndex];
+                let matched = false;
+                for (const selectorIndex of candidate.selectorIndices) {
+                    if (matchSelector(
+                        fullPath,
+                        rule.parsedSelector[selectorIndex],
+                        indices,
+                        totals,
+                        totalTypes,
+                        typeIndex,
+                        props
+                    )) {
+                        matched = true;
+                        break;
                     }
                 }
+                if (!matched) continue;
+
+                if (typeof rule.style === "string") {
+                    const { important: stImportant, ...restSt } = css_translator(
+                        rule.style,
+                        systemTheme,
+                        rule.style
+                    );
+                    Object.assign(merged, restSt);
+                    if (stImportant) {
+                        Object.assign(important, stImportant);
+                    }
+                } else {
+                    const { important: subImportant, ...rest } = object_translator(rule.style, systemTheme);
+                    Object.assign(merged, rest);
+                    if (subImportant)
+                        Object.assign(important, subImportant);
+                }
             }
-
             const resultStyle: any = { ...merged, important };
-
             return resultStyle;
         } catch (e) {
             console.error("useStyled error:", e);
             throw e;
         }
-    }, [context.parent, context.rules, type, index, total, variant, thisParent, systemTheme]);
+    }, [context.parent, context.parent?.classPath, thisParent?.classPath, thisParent, type, index, total, variant, systemTheme, context.rules]);
 
     return [computedStyle] as [Record<string, any> & { important: Record<string, any> }];
 }

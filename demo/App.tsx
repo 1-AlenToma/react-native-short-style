@@ -26,7 +26,7 @@ const userDefined = {
   textStyle: "co-yellow pa-5 !important",
   "texto, texto Text>Text:eq-of-type(0)": "bac-green co-red textStyle-!important",
   "virtualItemSelector:not(>:has(selectedValue)):nth(even) *": x => x.baC("black").co("white").foW("bold").importantAll(),
-  code:"mat-8 pa-14 bor-8, bac-#f3f4f6 fow-500"
+  code:"mat-8 pa-14 bor-8 bac-rgb(128, 128, 128) co-white fow-500"
 }
 
 const addedIcons = {};

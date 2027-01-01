@@ -3,10 +3,9 @@ import path from "path";
 import { LibStyle } from "../src/theme/PlatformStyles";
 import { defaultTheme, ComponentsStyles } from "../src/theme/DefaultStyle";
 
-let serilizeTheme = undefined;
+
 export const themeStyle = () => {
-    if (serilizeTheme)
-        return serilizeTheme;
+
     let style: any = {};
     for (let key in defaultTheme) {
         let value = defaultTheme[key];
@@ -23,8 +22,6 @@ export const themeStyle = () => {
             }
         }
     }
-
-    serilizeTheme = style;
     return style;
 }
 
@@ -71,12 +68,12 @@ const dist = path.resolve(__dirname, "../dist");
 const generatedFilePath = path.join(dist, "src", "globalExtracted.js");
 delete require.cache[require.resolve(generatedFilePath)];
 const generatedStyles = require(generatedFilePath).default;
-const key = "style-joiner.ts";
 let data = { ...generatedStyles }
 data = readDynamicStyles({}, data);
-data["LibStyle"] = LibStyle;
+/*data["LibStyle"] = LibStyle;
 data["themeStyle"] = themeStyle();
-data["ComponentsStyles"] = ComponentsStyles;
+data["ComponentsStyles"] = ComponentsStyles;*/
+data = { ...themeStyle(), ...LibStyle, ...ComponentsStyles, ...data };
 const jsContent = `"use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.default = ${JSON.stringify(data, null, 2)};

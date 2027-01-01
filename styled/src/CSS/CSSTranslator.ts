@@ -42,13 +42,13 @@ const resolveClassStyle = (token: any, CSS: Record<string, any>, commingForm?: "
   return style;
 };
 
-
+const objectCacher = new WeakMap<Record<string, any>, TranslatedStyle>();
 export const object_translator = (
   style?: TranslatedStyle,
   CSS?: Record<string, any>
 ): TranslatedStyle => {
   if (!style || typeof style !== "object") return {};
-
+  if (objectCacher.has(style)) return objectCacher.get(style);
   const current: Record<string, any> = {};
   const important: Record<string, any> = {};
 
@@ -88,11 +88,10 @@ export const object_translator = (
       current[key] = value;
     }
   }
-
-  return { ...current, important };
-};
-
-
+  const result: TranslatedStyle = { ...current, important };
+  objectCacher.set(style, result);
+  return result;
+}
 
 export const css_translator = (
   css?: string,

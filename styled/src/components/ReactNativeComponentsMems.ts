@@ -12,8 +12,8 @@ export const TextInput = CreateViewWithMem<Native.TextInput, Native.TextInputPro
 export const ScrollView = CreateViewWithMem<Native.ScrollView, ScrollViewProps>(Native.ScrollView);
 export const FlatList = CreateViewWithMem<Native.FlatList, FlatListProps<any>>(Native.FlatList, "FlatList");
 export const TouchableOpacity = CreateViewWithMem<typeof Native.TouchableOpacity, TouchableOpacityProps>(Native.TouchableOpacity);
-export const TouchableWithoutFeedback = CreateViewWithMem<Native.TouchableWithoutFeedback, Native.TouchableWithoutFeedbackProps>(Native.TouchableOpacity);
-export const TouchableNativeFeedback = CreateViewWithMem<Native.TouchableNativeFeedback, Native.TouchableNativeFeedbackProps>(Native.TouchableOpacity);
+export const TouchableWithoutFeedback = CreateViewWithMem<Native.TouchableWithoutFeedback, Native.TouchableWithoutFeedbackProps>(Native.TouchableWithoutFeedback);
+export const TouchableNativeFeedback = CreateViewWithMem<Native.TouchableNativeFeedback, Native.TouchableNativeFeedbackProps>(Native.TouchableNativeFeedback);
 export const Image = CreateViewWithMem<Native.Image, ImageProps>(Native.Image);
 
 // Animated components (pass AnimatedStyledProps as 3rd generic S)

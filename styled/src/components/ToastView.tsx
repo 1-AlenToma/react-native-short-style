@@ -81,9 +81,10 @@ export const ToastView = () => {
         css: undefined as CSS_String | undefined,
         icon: undefined
     }
-
+    let closeIconColor = "co-red";
     switch (data.type) {
         case "Error":
+            closeIconColor = "co-white";
             typeInfo = {
                 css: `_${data.type.toLowerCase()}`,
                 icon: (<LibIcon name={TriangleExclamationPoint} size={30} css="co:white" />)
@@ -129,7 +130,7 @@ export const ToastView = () => {
             <View>
                 <View css={locMem(x => x.cls("_abc").fl(1).fillView().to(0).ri(5).zI(3).juC("flex-start").alI("flex-end").baC(".co-transparent"))}>
                     <TouchableOpacity onPress={locMem(() => state.visible = false)} css="wi-20 bac-transparent-!important">
-                        {data.closeIcon ?? <LibIcon css="co-red" name={X} size={20} />}
+                        {data.closeIcon ?? <LibIcon css={closeIconColor} name={X} size={20} />}
                     </TouchableOpacity>
                 </View>
                 <View ifTrue={data.icon != undefined || typeInfo.icon != undefined} css="fl:1 maw:40 zi:1 bac:transparent">

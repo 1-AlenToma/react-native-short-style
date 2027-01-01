@@ -148,6 +148,7 @@ export type CSS_String = string | ((css: CSSStyle) => CSSStyle);
 export type NiceTextInputProps = ReactNative.TextInputProps & StyledProps & {
     showLoader?: boolean;
     searchIconCss?: CSS_String;
+    hideIcon?: boolean;
     containerCss?: CSS_String;
     searchIcon?: (loading?: boolean, hasfocus?: boolean) => React.ReactElement;
     loadingElement?: (loading?: boolean, hasfocus?: boolean) => React.ReactElement;

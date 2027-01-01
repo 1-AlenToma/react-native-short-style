@@ -6,7 +6,7 @@ import { internalTranslation, tryFunc } from "../CSS/CSSTranslateFuncs";
 import { newId, ValueIdentity } from "../config/CSSMethods";
 import { parseExpression } from "@babel/parser";
 function generateUniqueStyleId(counter: number): string {
-  return `style___${counter}_${newId()}`;
+  return `style___${isNaN(counter) ? 1 : counter}_${newId()}`;
 }
 
 
@@ -133,7 +133,7 @@ function processCssValueNode(
     return null;
   }
 
-  state.styleCounter += 1;
+  state.styleCounter = isNaN(state.styleCounter) ? 1 : state.styleCounter + 1;
   const styleKey = generateUniqueStyleId(state.styleCounter);
   const translated = internalTranslation(evaluated, `.${styleKey}`);
 

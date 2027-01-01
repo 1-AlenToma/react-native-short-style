@@ -76,20 +76,18 @@ export const useCurrentTheme = (context: IThemeContext, dynamicThemes?: any, inj
     if (changed) {
         injectedStyles.current = injectedStyle;
         if (changed && context.themes.length > 0) {
-            const { LibStyle, themeStyle, ComponentsStyles, ...rest } = dynamicThemes;
+            //const { LibStyle, themeStyle, ComponentsStyles, ...rest } = dynamicThemes;
             let selectedTheme = serilizeCssStyle(context.defaultTheme, context.themes[context.selectedIndex], injectedStyle ?? {}, globalData.dynamicGeneratedStyle ?? {});
-            themes[context.selectedIndex] = { ...themeStyle, ...LibStyle, ...ComponentsStyles, ...rest, ...selectedTheme }
+            themes[context.selectedIndex] = { ...dynamicThemes, ...selectedTheme }
         }
     }
 
     React.useEffect(() => {
         return regDynamicData(() => {
             dynamicAddedStyle.current = globalData.dynamicGeneratedStyle;
-            Object.assign(globalData.storage.get(key) ?? {}, globalData.dynamicGeneratedStyle)
+            //Object.assign(globalData.storage.get(key) ?? {}, globalData.dynamicGeneratedStyle)
         })
-    })
-
-    //console.log("All style", globalData.storage.get(key))
+    });
     return themes[context.selectedIndex]
 }
 

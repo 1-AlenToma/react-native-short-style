@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useWindowDimensions, View as NativeView } from "react-native";
+import { useWindowDimensions } from "react-native";
 import {
     ActionSheet,
     AlertDialog,
@@ -839,8 +839,8 @@ export const ComponentCatalog = () => {
         `${name} ${description}`.toLowerCase().includes(search.trim().toLowerCase());
 
     return (
-        <NativeView style={{ flex: 1, width: "100%", backgroundColor: "#ffffff" }}>
-            <NativeView style={{ height: 64, flexDirection: "row", alignItems: "center", paddingHorizontal: 16, borderBottomWidth: 1, borderColor: "#e5e7eb" }}>
+        <View style={{ flex: 1, width: "100%" }}>
+            <View css=".border-base" style={{ height: 64, flexDirection: "row", alignItems: "center", paddingHorizontal: 16, borderBottomWidth: 1 }}>
                 {!isWide ? (
                     <Button
                         text={mobileMenuOpen ? "Close" : "Menu"}
@@ -859,14 +859,12 @@ export const ComponentCatalog = () => {
                     css="wi-280 he-40 pa-10 bow-1 bor-6 boc-gray"
                     style={{ maxWidth: isWide ? 360 : 190 }}
                 />
-            </NativeView>
-            <NativeView style={{ flex: 1, flexDirection: "row", minHeight: 0 }}>
+            </View>
+            <View style={{ flex: 1, flexDirection: "row", minHeight: 0 }}>
                 {showNavigation ? (
-                    <NativeView style={{
+                    <View css=".border-base" style={{
                         width: isWide ? 270 : "100%",
                         borderRightWidth: isWide ? 1 : 0,
-                        borderColor: "#e5e7eb",
-                        backgroundColor: "#f8fafc",
                     }}>
                         <ScrollView css="fl-1 pa-12">
                             <Text css="fos-lg fow-bold">Documentation</Text>
@@ -911,7 +909,7 @@ export const ComponentCatalog = () => {
                                 <Text css="fos-sm co-gray mat-10">No matching pages.</Text>
                             ) : null}
                         </ScrollView>
-                    </NativeView>
+                    </View>
                 ) : null}
                 {showPage ? (
                     <View css="fl-1 pa-10">
@@ -928,29 +926,29 @@ export const ComponentCatalog = () => {
                                 <Text css="fos-sm mat-5">
                                     Install the library, then let Expo choose a react-native-svg version compatible with your SDK.
                                 </Text>
-                                <NativeView style={{ marginTop: 8, padding: 14, borderRadius: 8, backgroundColor: "#f3f4f6" }}>
+                                <View css=".bg-surface" style={{ marginTop: 8, padding: 14, borderRadius: 8 }}>
                                     <Text selectable style={{ fontFamily: "monospace" }} css="fos-xs .code">
                                         {"npm install react-native-short-style\nnpx expo install react-native-svg"}
                                     </Text>
-                                </NativeView>
+                                </View>
                                 <Text css="subtitle mat-20">React Native CLI</Text>
                                 <Text css="fos-sm mat-5">
                                     Install both packages. Run pod-install for iOS projects after installing the native dependency.
                                 </Text>
-                                <NativeView style={{ marginTop: 8, padding: 14, borderRadius: 8, backgroundColor: "#f3f4f6" }}>
+                                <View css=".bg-surface" style={{ marginTop: 8, padding: 14, borderRadius: 8 }}>
                                     <Text selectable style={{ fontFamily: "monospace" }} css="fos-xs .code">
                                         {"npm install react-native-short-style react-native-svg\nnpx pod-install"}
                                     </Text>
-                                </NativeView>
+                                </View>
                                 <Text css="subtitle mat-20">Configure Babel</Text>
                                 <Text css="fos-sm mat-5">
                                     For versions newer than 1.3.3, add the style transformer to the plugins array in babel.config.js, keeping your existing presets and plugins.
                                 </Text>
-                                <NativeView style={{ marginTop: 8, padding: 14, borderRadius: 8, backgroundColor: "#f3f4f6" }}>
+                                <View css=".bg-surface" style={{ marginTop: 8, padding: 14, borderRadius: 8 }}>
                                     <Text selectable style={{ fontFamily: "monospace" }} css="fos-xs .code">
                                         {'plugins: ["react-native-short-style/babel-style-transformer"]'}
                                     </Text>
-                                </NativeView>
+                                </View>
                                 <Text css="fos-sm co-gray mat-10">
                                     After changing Babel configuration, restart Metro with a cleared cache: npx expo start -c for Expo, or npx react-native start --reset-cache for React Native CLI.
                                 </Text>
@@ -994,11 +992,11 @@ export const ComponentCatalog = () => {
                                 <Text css="fos-sm mat-5">
                                     ThemeContainer must be above styled components. It provides the active theme and CSS selector context, and hosts shared portal, alert, and toast layers.
                                 </Text>
-                                <NativeView style={{ marginTop: 8, padding: 14, borderRadius: 8, backgroundColor: "#f3f4f6" }}>
+                                <View css=".bg-surface" style={{ marginTop: 8, padding: 14, borderRadius: 8 }}>
                                     <Text selectable style={{ fontFamily: "monospace" }} css="fos-xs .code">
                                         {'import { NestedStyleSheet, ThemeContainer, getSystemTheme, View, Text } from "react-native-short-style";\n\nconst themes = getSystemTheme("Tailwind");\nconst appStyles = NestedStyleSheet.create({\n  View: "bac-white",\n  card: "pa-16 bor-8 bac-white",\n  "card > Text:first-child": "fow-bold co-blue",\n});\n\n<ThemeContainer\n  selectedIndex={0}\n  themes={themes}\n  defaultTheme={appStyles}\n>\n  <View css=".card">\n    <Text>Profile</Text>\n    <Text>Reusable selector styling</Text>\n  </View>\n</ThemeContainer>'}
                                     </Text>
-                                </NativeView>
+                                </View>
                                 <Text css="subtitle mat-20">Babel setup</Text>
                                 <Text css="fos-sm mat-5">Add the transformer so static css values and NestedStyleSheet definitions are processed during the build.</Text>
                                 <Text selectable css="fos-xs .code">
@@ -1082,9 +1080,9 @@ export const ComponentCatalog = () => {
                                 <Text css="fos-sm co-gray mat-5">{activeExample.description}</Text>
                                 <Text css="subtitle mat-15">Interactive test</Text>
                                 <Text css="fos-sm mat-5">{activeExample.test}</Text>
-                                <NativeView style={{ width: "100%", marginTop: 10, padding: 10, backgroundColor: "white", borderRadius: 5 }}>
+                                <View css=".bg-surface" style={{ width: "100%", marginTop: 10, padding: 10, borderRadius: 5 }}>
                                     {activeExample.render(state)}
-                                </NativeView>
+                                </View>
                                 <Text css="subtitle mat-15">Props</Text>
                                 {activeProps ? activeProps.map(prop => (
                                     <View key={prop.name} css="mat-8">
@@ -1130,7 +1128,7 @@ export const ComponentCatalog = () => {
                         )}
                     </View>
                 ) : null}
-            </NativeView>
-        </NativeView>
+            </View>
+        </View>
     );
 };
